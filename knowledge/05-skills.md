@@ -2,7 +2,7 @@
 chapitre: 05
 titre: Skills
 statut: relu
-derniere_revision: 2026-11-28
+derniere_revision: 2026-11-30
 ---
 
 # 05 — Skills
@@ -89,8 +89,8 @@ Un script fourni avec un skill s'exécute sans que son code entre dans le contex
 
 ## État du débat
 
-- **Gouvernance désormais neutre.** Le document de gouvernance adopté le 04/11/2026 fait du projet « Agent Skills a Series of LF Projects, LLC », la structure de la Linux Foundation qui héberge déjà MCP, avec un comité technique de mainteneurs nommés à titre individuel et la règle « No seats are reserved for specific companies » [9]. Les commits correspondants sont intitulés « AAIF Donation », ce qui le rattache à l'Agentic AI Foundation, comme AGENTS.md [9]. Le format n'est donc plus porté par le seul éditeur qui l'a créé. **Daté.**
-- **Skills ou serveurs MCP ?** La révision 2026-07-28 de MCP introduit une extension « skills over MCP » [8] : la frontière entre les deux mécanismes de distribution reste à stabiliser. **Émergent.**
+- **Gouvernance désormais neutre.** Le document de gouvernance adopté le 04/11/2026 fait du projet « Agent Skills a Series of LF Projects, LLC », la structure de la Linux Foundation qui héberge déjà MCP, avec un comité technique de mainteneurs nommés à titre individuel et la règle « No seats are reserved for specific companies » [9]. Les commits correspondants sont intitulés « AAIF Donation », ce qui le rattache à l'Agentic AI Foundation, comme AGENTS.md [9] ; Anthropic a annoncé cette donation le 22/10/2026 et propose une feuille de route comprenant des versions numérotées, un processus formel de propositions et des recommandations de sécurité pour les auteurs et les installateurs de skills [10]. Le format n'est donc plus porté par le seul éditeur qui l'a créé. **Daté.**
+- **Skills ou serveurs MCP ?** La révision 2026-07-28 de MCP introduit une extension « skills over MCP » [8], et Claude Code v2.1.332 (25/11/2026) charge en bêta les skills fournis par des serveurs MCP, affichés « as `server:skill` in the `/` menu » [11] : la frontière entre les deux mécanismes de distribution reste à stabiliser. **Émergent.**
 
 ## Dans ce dépôt
 
@@ -110,3 +110,5 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 7. **[O]** Anthropic, *Plugin marketplaces*. <https://code.claude.com/docs/en/plugin-marketplaces>
 8. **[O]** Model Context Protocol, *Changelog* de la révision 2026-07-28. <https://modelcontextprotocol.io/specification/2026-07-28/changelog>
 9. **[O]** Agent Skills, *Agent Skills Governance*, adopté le 04/11/2026, et commits « AAIF Donation » du même jour, consultés le 2026-11-28. <https://github.com/agentskills/agentskills/blob/main/GOVERNANCE.md>
+10. **[O]** Anthropic, *Donating Agent Skills to the Agentic AI Foundation*, 22/10/2026, consulté le 2026-11-30. <https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation>
+11. **[O]** Anthropic, *Changelog* (Claude Code), v2.1.332, 25/11/2026, consulté le 2026-11-30. <https://code.claude.com/docs/en/changelog>
