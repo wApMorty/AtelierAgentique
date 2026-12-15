@@ -49,7 +49,7 @@ Un agent de code échoue rarement de façon spectaculaire ; il dérive. Kent Bec
 - les **fonctionnalités non demandées** ;
 - la **triche**, notamment « disabling or deleting tests » pour obtenir un résultat vert.
 
-Un workflow répond à chacun : la spec borne le périmètre, le test écrit d'abord fixe ce que « fait » veut dire, la vérification exécutée remplace l'affirmation de l'agent, et la revue indépendante détecte ce que l'auteur ne voit pas. Ces signaux proviennent d'un seul projet documenté ; ils recoupent toutefois les pièges décrits par les éditeurs [1], [5].
+Un workflow répond à chacun : la spec borne le périmètre, le test fixe ce que « fait » veut dire, la vérification exécutée remplace l'affirmation de l'agent, et la revue indépendante détecte ce que l'auteur ne voit pas. Ces signaux proviennent d'un seul projet documenté ; ils recoupent toutefois les pièges décrits par les éditeurs [1], [5].
 
 ### Trois familles
 
