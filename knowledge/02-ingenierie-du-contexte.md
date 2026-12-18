@@ -2,7 +2,7 @@
 chapitre: 02
 titre: Ingénierie du contexte
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-07
 ---
 
 # 02 — Ingénierie du contexte
@@ -103,6 +103,10 @@ La compaction est une requête de résumé : elle relit l'historique et le rempl
 | Plan issu du mode plan | Corps des skills au-delà de 5 000 tokens chacun et 25 000 au total, les plus anciens d'abord |
 | Descriptions des skills, reconstruites | — |
 
+### Quand la compaction se déclenche
+
+Depuis la v2.1.334 (01/12/2026), Claude Code applique par défaut une fenêtre de compaction `auto`, réglée par l'éditeur pour chaque modèle : sur les modèles actuels à fenêtre native de 1M tokens, elle vaut 400K et la compaction se déclenche vers 367K tokens, afin d'alléger les requêtes suivantes et le coût des longues sessions [22], [23] **(Daté)**. La fenêtre complète se rétablit par `/autocompact 1M`, par l'entrée `modelSettings` des réglages (gérés ou de projet) ou par `CLAUDE_CODE_AUTO_COMPACT_WINDOW` [22]. Exceptions documentées : une session reprise au-delà de 400K, un socle (prompt système, outils, fichiers d'instructions) de plus de 180K tokens environ, ainsi que les tâches planifiées et les environnements auto-hébergés, qui restent à 1M [22]. Conséquence pratique : une session interactive longue compacte désormais bien plus tôt qu'auparavant, ce qui renforce la règle suivante.
+
 Conséquence directe : **toute règle qui doit survivre à une compaction vit dans un fichier, pas dans la conversation** [2]. Les hooks `PreCompact` et `PostCompact`, ainsi qu'un hook `SessionStart` filtré sur `compact`, permettent de réinjecter du contexte de façon déterministe après coup [3], [21].
 
 ### L'isolation par subagents
@@ -171,7 +175,7 @@ Böckeler présente la construction d'un harnais pour agent de code comme « a s
 
 ## Sources
 
-Consultées le 2026-11-26 ou le 2026-11-27.
+Consultées le 2026-11-26 ou le 2026-11-27, sauf mention contraire.
 
 1. **[O]** Anthropic (Rajasekaran et al.), *Effective context engineering for AI agents*, 29/09/2025. <https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>
 2. **[O]** Anthropic, *How Claude Code works*. <https://code.claude.com/docs/en/how-claude-code-works>
@@ -194,3 +198,5 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 19. **[O]** Lopopolo (OpenAI), *Harness engineering: leveraging Codex in an agent-first world*, 11/02/2026. <https://openai.com/index/harness-engineering/>
 20. **[P]** Thoughtworks, *Technology Radar*, vol. 35, novembre 2026 (anneaux relevés, fiches détaillées non lues). <https://www.thoughtworks.com/radar>
 21. **[O]** Anthropic, *Hooks reference*. <https://code.claude.com/docs/en/hooks>
+22. **[O]** Anthropic, *Model configuration*, section « Context window and auto-compaction », consultée le 2026-12-07. <https://code.claude.com/docs/en/model-config>
+23. **[O]** Anthropic, *Claude Code changelog*, v2.1.334 du 01/12/2026, consulté le 2026-12-07. <https://code.claude.com/docs/en/changelog>

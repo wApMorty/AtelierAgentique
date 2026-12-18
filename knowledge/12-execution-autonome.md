@@ -2,7 +2,7 @@
 chapitre: 12
 titre: Exécution autonome
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-07
 ---
 
 # 12 — Exécution autonome
@@ -52,6 +52,13 @@ Sans mode précisé, `-p` démarre en mode manuel : toute action qui demanderait
 
 Les sessions cloud ignorent `bypassPermissions` et `dontAsk` placés dans les fichiers de réglages [3].
 
+Deux évolutions de décembre 2026 vont dans le même sens : une exécution sans humain doit échouer visiblement plutôt que décider seule.
+
+- **Claude Code v2.1.337** (04/12/2026) : en mode `auto`, une exécution `claude -p` ou SDK se termine avec le code 1 et `is_error: true` lorsque le classifieur ne peut pas évaluer une action ; la variable `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` rétablit l'ancien comportement [9] **(Daté)**. Le changelog est la seule source : la page du mode non interactif ne le mentionne pas encore [1].
+- **Codex CLI 0.174.0** (04/12/2026) : `codex exec` applique les approbations configurées aux nouvelles exécutions, hérite de la politique enregistrée lors d'une reprise ou d'un *fork*, et refuse les requêtes qui exigeraient une approbation interactive [10] **(Daté)**.
+
+Rappel de la documentation : sans `--bare`, `claude -p` exécute les hooks de `.claude/settings.json` et connecte les serveurs de `.mcp.json` du projet, même dans un dossier jamais approuvé, sans dialogue de confiance [1]. L'option `--permission-prompts none` (v2.1.259) refuse tout ce qui attendrait une réponse humaine et retire les outils qui en demandent une, comme `AskUserQuestion` [1].
+
 ### GitHub Actions
 
 L'action `anthropics/claude-code-action@v1` fonctionne en mode interactif (réponse à une mention `@claude` dans une issue ou une PR) ou en mode automatisation (prompt fourni, déclenchement sur tout événement, y compris `schedule`) [4]. Points de sécurité documentés [4] :
@@ -88,6 +95,7 @@ Anthropic résume la préparation d'une exécution sans surveillance en cinq que
 
 - **`bypassPermissions` sur un runner partagé** [3].
 - **Compter sur un hook avec `--bare`** sans le fournir explicitement [1].
+- **Lancer `claude -p` sans `--bare` dans un dépôt non maîtrisé** : ses hooks et serveurs MCP s'exécutent sans dialogue de confiance [1].
 - **Une tâche planifiée qui écrit sur `main`** faute de protection de branche [2].
 - **L'exécution autonome sans plafond de budget** sur un quota partagé avec le travail interactif ([chapitre 11](11-couts-quotas-modeles.md)).
 - **Le déclenchement par des utilisateurs externes** sur un dépôt public, qui expose l'agent à du contenu hostile [4].
@@ -104,7 +112,7 @@ Anthropic résume la préparation d'une exécution sans surveillance en cinq que
 
 ## Sources
 
-Consultées le 2026-11-26 ou le 2026-11-27.
+Consultées le 2026-11-26 ou le 2026-11-27, sauf mention contraire.
 
 1. **[O]** Anthropic, *Run Claude Code programmatically* (headless). <https://code.claude.com/docs/en/headless>
 2. **[O]** Anthropic, *Automate work with scheduled tasks*. <https://code.claude.com/docs/en/routines>
@@ -114,3 +122,5 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 6. **[O]** Anthropic, *Best practices for Claude Code*. <https://code.claude.com/docs/en/best-practices>
 7. **[O]** OpenAI, *Codex — Best practices*. <https://learn.chatgpt.com/guides/best-practices.md>
 8. **[P]** Thoughtworks, *Technology Radar*, vol. 35, novembre 2026 (anneaux relevés, fiches non lues). <https://www.thoughtworks.com/radar>
+9. **[O]** Anthropic, *Claude Code changelog*, v2.1.337 du 04/12/2026, consulté le 2026-12-07. <https://code.claude.com/docs/en/changelog>
+10. **[O]** OpenAI, *Changelog*, Codex CLI 0.174.0 du 04/12/2026, consulté le 2026-12-07. <https://learn.chatgpt.com/docs/changelog>
