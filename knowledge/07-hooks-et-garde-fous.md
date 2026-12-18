@@ -2,7 +2,7 @@
 chapitre: 07
 titre: Hooks et garde-fous
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-18
 ---
 
 # 07 — Hooks et garde-fous
@@ -37,7 +37,7 @@ Claude Code expose plus d'une trentaine d'événements [1] **(Daté)**. Les plus
 | `PreToolUse` | Avant un appel d'outil | Bloquer une commande, protéger un fichier, réécrire une entrée |
 | `PostToolUse` | Après un appel réussi | Formater, linter, signaler une erreur à l'agent |
 | `Stop` / `SubagentStop` | Quand l'agent veut s'arrêter | Exiger que la vérification passe |
-| `UserPromptSubmit` | À la soumission d'un prompt | Ajouter du contexte, filtrer |
+| `UserPromptSubmit` | À la soumission d'un prompt | Ajouter du contexte, filtrer ; reçoit depuis la v2.1.348 les pièces jointes (`attachments`, avec un chemin de fichier par image) [9] |
 | `SessionStart` | Démarrage, reprise, après compaction | Injecter un état ([chapitre 02](02-ingenierie-du-contexte.md)) |
 | `PreCompact` / `PostCompact` | Autour d'une compaction | Sauvegarder ou réinjecter |
 | `PreSkillShellCommand` | Au chargement d'un skill ou d'une commande | Refuser les commandes shell en ligne qu'il contient (ajouté en v2.1.332, 25/11/2026) [8] |
@@ -64,7 +64,7 @@ Le `matcher` filtre sur le nom de l'outil ; des lettres et `|` désignent des no
 
 ### Entrée et sortie
 
-L'entrée JSON contient notamment `session_id`, `cwd`, `permission_mode`, `hook_event_name`, et pour les événements d'outil `tool_name` et `tool_input` [1]. Codes de sortie [1] :
+L'entrée JSON contient notamment `session_id`, `cwd`, `permission_mode`, `hook_event_name`, et pour les événements d'outil `tool_name` et `tool_input` [1]. Depuis la v2.1.345 (10/12/2026), les hooks d'outil, de permission et `Stop` reçoivent aussi `model` et `context_window.context_window_size` [9] **(Daté)**. Codes de sortie [1] :
 
 - **0** : succès ; la sortie standard est interprétée comme JSON si c'est un objet unique ;
 - **2** : erreur bloquante ; stderr est la raison, transmise à l'agent ; pour `PreToolUse`, l'appel est bloqué ; pour `Stop`, l'arrêt est refusé ;
@@ -80,6 +80,10 @@ En JSON, `PreToolUse` peut renvoyer `permissionDecision` (`allow`, `deny`, `ask`
 
 - **Échec ouvert par défaut** : un hook qui plante ou dépasse son délai ne bloque rien, sauf `onFailure: "block"` [1]. Un garde-fou de sécurité doit le préciser. Depuis la v2.1.328 (19/11/2026), l'option vaut aussi pour les hooks `mcp_tool` ; depuis la v2.1.329, un `PreToolUse` en erreur ne refuse plus l'appel d'outil d'un script en Code Mode, comme hors de ce mode, si bien que `onFailure: "block"` y devient également nécessaire [8] **(Daté)**.
 - **Code Mode** : les hooks `UserPromptSubmit` ne s'exécutent plus sur la sortie des scripts ; pour l'expurger, l'éditeur renvoie à un `PostToolUse` avec `updatedToolOutput` (v2.1.328) [8] **(Daté)**.
+- **Mode `auto` et approbations** : depuis la v2.1.345, le mode `auto` ignore les approbations émises par les hooks des skills, commandes et agents ; seuls les hooks déclarés dans les réglages et les plugins peuvent encore approuver. Depuis la v2.1.346, il contrôle aussi les modifications que l'agent apporte aux scripts exécutés par les hooks `PreToolUse` et `PermissionRequest` [9] : un agent qui réécrit son propre garde-fou est traité comme une action à risque **(Daté)**.
+- **Sortie des commandes en arrière-plan** : depuis les v2.1.349 et 2.1.352, une commande déplacée en arrière-plan (par exemple avec `sleep`) parvient au `PostToolUse` avec une sortie vide ou réduite ; `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` l'évite, au prix de toutes les tâches de fond [9] **(Daté)**.
+- **Réécriture d'entrée sous Windows** : depuis la v2.1.341, Bash refuse la plupart des commandes dont un `PreToolUse` a doublé les barres obliques inverses ; l'éditeur demande de retirer ces hooks, devenus inutiles depuis la v2.1.340 et capables de faire supprimer à `rm` d'autres fichiers que prévu [9].
+- **Échec silencieux en non interactif** : depuis la v2.1.348, `claude -p` signale sur stderr qu'il continue alors qu'un hook géré n'a pas pu s'exécuter, a dépassé son délai ou a renvoyé un JSON invalide (sous Windows, seulement en sortie texte dans un terminal) [9].
 - **Délais** : 600 secondes par défaut pour un hook `command`, moins pour certains événements [1] **(Daté)**.
 - **Plafond sur `Stop`** : après huit blocages consécutifs sans appel d'outil, l'arrêt est accordé quand même [2] **(Daté)**. Un hook `Stop` ne peut donc pas boucler indéfiniment.
 - **Le filtre par texte de commande est contournable** : un garde-fou qui cherche `rm -rf` dans une chaîne ne voit pas `find . -delete` ni un script qui supprime. Les règles `deny` de Claude Code ont la même limite : `Bash(curl *)` n'arrête pas `sh -c 'curl …'` [3]. Pour une garantie réelle, le bac à sable ([chapitre 10](10-securite.md)).
@@ -135,3 +139,4 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 6. **[O]** GitHub, *Customization cheat sheet*. <https://docs.github.com/en/copilot/reference/customization-cheat-sheet>
 7. **[O]** OpenAI, *Hooks* (Codex). <https://learn.chatgpt.com/docs/hooks>
 8. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.328 à 2.1.332, 19 au 25/11/2026, consulté le 2026-11-27. <https://code.claude.com/docs/en/changelog>
+9. **[O]** Anthropic, notes de version de Claude Code, v2.1.340 à v2.1.352, 08 au 17/12/2026, consultées le 2026-12-18 sur GitHub. <https://github.com/anthropics/claude-code/releases>

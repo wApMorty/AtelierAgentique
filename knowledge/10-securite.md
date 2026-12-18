@@ -2,7 +2,7 @@
 chapitre: 10
 titre: Sécurité
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-18
 ---
 
 # 10 — Sécurité
@@ -61,19 +61,25 @@ Points de détail qui comptent :
 - en mode `auto`, les résultats d'outils sont retirés des requêtes au classifieur, pour qu'un contenu hostile ne puisse pas le manipuler directement [7] **(Non vérifié en texte intégral)** ;
 - le bac à sable est désactivé par défaut (`/sandbox` pour l'activer) ; s'il n'est pas disponible sur la plateforme, les commandes s'exécutent sans lui, sauf `failIfUnavailable` [8] ;
 - sous Windows natif, le bac à sable n'existe pas ; la documentation recommande WSL2 [8] ;
-- WebFetch passe par un appel de modèle séparé et ne renvoie à l'agent qu'un résumé [2].
+- WebFetch passe par un appel de modèle séparé et ne renvoie à l'agent qu'un résumé [2] ;
+- depuis la v2.1.347 (14/12/2026), changement cassant, une règle `allow` comme `Bash(rm *)` ou `Bash(sed *)` ne couvre plus la commande quand `xargs` la lance : elle demande, ou est refusée avec `-p` [14] ;
+- depuis la v2.1.352 (17/12/2026), une règle `deny` ou `ask` peut porter sur un seul paramètre d'un outil MCP, par exemple `mcp__github__create_pull_request(repo:acme*)` [14] ;
+- depuis la v2.1.345 (10/12/2026), le mode `auto` contrôle les commandes Bash du bac à sable comme les autres : `sandbox.autoAllowBashIfSandboxed` ne suffit plus à les approuver, et le réglage géré `sandbox.allowManagedExcludedCommandsOnly` réserve aux administrateurs l'exclusion de commandes du bac à sable [14] ;
+- depuis la v2.1.347, Claude Code refuse de supprimer avec `rm` le dossier personnel, le disque entier ou un dossier système de premier niveau, même dans un script, sous macOS, Linux et WSL ; ce contrôle ne s'applique ni sous Windows natif, ni sur les runners auto-hébergés, ni avec un dossier de configuration temporaire [14] **(Daté)**.
 
 **Alternative : le bac à sable externe.** Willison et Prime Radiant décrivent un schéma où le code exécuté par l'agent tourne dans un bac à sable dédié tandis que l'agent reste à l'extérieur ; trois implémentations (v86 en WebAssembly, Apple Containers, QEMU via Quicksand) exposent la même API locale, avec un proxy HTTP en liste blanche et une substitution des identifiants qui permet des appels authentifiés « without sharing a secret with the agent » [13]. L'auteur y voit un terrain d'expérimentation, non une solution éprouvée. **Émergent.**
 
 ### Secrets
 
-Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans la ligne de commande, `claude mcp add-json <nom> -` lit la configuration d'un serveur MCP sur l'entrée standard (v2.1.327, 17/11/2026) [12]. Le bac à sable autorise par défaut la lecture de `~/.ssh` et `~/.aws/credentials` [8]. Protections complémentaires : règles `deny` sur la lecture des fichiers de secrets (exemple de l'éditeur : `Read(./.env)`) [9], hook qui refuse l'écriture de motifs de clés ([chapitre 07](07-hooks-et-garde-fous.md)), secrets hors du dépôt, et, pour les exécutions en CI, secrets dans le gestionnaire de la plateforme : « Never commit API keys or OAuth tokens directly to your repository » [10].
+Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans la ligne de commande, `claude mcp add-json <nom> -` lit la configuration d'un serveur MCP sur l'entrée standard (v2.1.327, 17/11/2026) [12]. Le bac à sable autorisait par défaut la lecture de `~/.ssh` et `~/.aws/credentials` [8] ; depuis la v2.1.341 (09/12/2026), les commandes qu'il exécute ne lisent plus par défaut les identifiants SSH, cloud et apparentés enregistrés : `sandbox.filesystem.allowRead` en rouvre un, `sandbox.credentials.preset` réglé à `"none"` les rouvre tous [14] **(Daté)**. La page de documentation [8] n'a pas été relue depuis ce changement. Protections complémentaires : règles `deny` sur la lecture des fichiers de secrets (exemple de l'éditeur : `Read(./.env)`) [9], hook qui refuse l'écriture de motifs de clés ([chapitre 07](07-hooks-et-garde-fous.md)), secrets hors du dépôt, et, pour les exécutions en CI, secrets dans le gestionnaire de la plateforme : « Never commit API keys or OAuth tokens directly to your repository » [10].
 
 ### Chaîne d'approvisionnement
 
 - **MCP** : Anthropic ne réalise pas d'audit de sécurité des serveurs MCP [2] ; la spécification demande que l'installation en un clic affiche « the exact command » [11]. Invariant Labs recommande d'épingler outils et paquets par empreinte [3].
 - **Skills et plugins** : installer depuis des sources de confiance, auditer scripts, dépendances et accès réseau [4]. Un plugin peut déclarer des hooks, donc exécuter du code à chaque événement.
 - **Configuration de projet** : un `.mcp.json` ou un `.claude/settings.json` modifié par une PR est du code exécutable ; il se relit comme tel.
+- **Extensions de l'environnement de développement** : le 18/05/2026, une version malveillante de l'extension VS Code Nx Console (v18.95.0), installée par mise à jour automatique sur le poste d'un employé de GitHub, a dérobé son jeton OAuth de GitHub CLI ; l'attaquant a poussé des workflows GitHub Actions qui affichaient les secrets de onze dépôts internes, effacé les exécutions pour masquer les journaux, puis copié environ 4 300 dépôts internes ; la détection automatique a réagi 85 minutes après la compromission, et des jetons leurres (*canary tokens*) ont signalé l'usage ultérieur des secrets volés [15]. Un agent de code partage cet environnement : tout jeton enregistré sur le poste lui est accessible, comme à n'importe quelle extension. GitHub CLI 2.108 demande depuis le 16/12/2026 des jetons OAuth à courte durée de vie lors d'une connexion par le navigateur [16].
+- **Plugins gérés** : le réglage géré `pluginRedirects` (v2.1.352) permet à une organisation de remplacer un plugin par une copie vérifiée de sa propre marketplace ; depuis les v2.1.346 et 2.1.347, Claude Code avertit quand la désinstallation d'un plugin ou la suppression d'une marketplace n'a pas pu effacer les options et secrets enregistrés [14].
 
 ## Bonnes pratiques
 
@@ -119,3 +125,6 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 11. **[O]** Model Context Protocol, *Security Best Practices*. <https://modelcontextprotocol.io/specification/latest/basic/security_best_practices>
 12. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.327 et 2.1.329, 17 et 19/11/2026, consulté le 2026-11-27. <https://code.claude.com/docs/en/changelog>
 13. **[P]** Willison, *External sandboxes for coding agents*, 17/11/2026, consulté le 2026-11-27 ; billet de lien vers Prime Radiant, avec qui l'auteur a travaillé (article source non lu). <https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/>
+14. **[O]** Anthropic, notes de version de Claude Code, v2.1.340 à v2.1.352, 08 au 17/12/2026, consultées le 2026-12-18 sur GitHub (le changelog de la documentation était injoignable depuis le collecteur). <https://github.com/anthropics/claude-code/releases>
+15. **[O]** Wales (GitHub), *Update on the May 2026 GitHub security incident*, 10/12/2026, consulté le 2026-12-18. <https://blog.github.com/security/update-on-the-may-2026-github-security-incident/>
+16. **[O]** GitHub, *GitHub CLI: Expiring tokens by default for new sign-ins*, 16/12/2026 ; résumé du flux du changelog, page non lue. <https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/>
