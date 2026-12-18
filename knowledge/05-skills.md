@@ -65,11 +65,11 @@ Le modèle décide de charger un skill d'après sa seule description. Une descri
 | Sous-tâche volumineuse à isoler | Subagent ([chapitre 06](06-subagents-et-orchestration.md)) | Fenêtre séparée |
 | Règle sans exception | Hook ([chapitre 07](07-hooks-et-garde-fous.md)) | Déterministe |
 
-Un skill peut combiner plusieurs de ces mécanismes : `context: fork` l'exécute dans un subagent, et un skill peut déclarer ses propres hooks [3]. En mode `auto`, depuis la v2.1.345 (10/12/2026), les approbations émises par les hooks d'un skill sont ignorées ; seuls les hooks des réglages et des plugins peuvent encore approuver [11] **(Daté)**.
+Un skill peut combiner plusieurs de ces mécanismes : `context: fork` l'exécute dans un subagent, et un skill peut déclarer ses propres hooks [3]. En mode `auto`, depuis la v2.1.345 (10/12/2026), les approbations émises par les hooks d'un skill sont ignorées ; seuls les hooks des réglages et des plugins peuvent encore approuver [12] **(Daté)**.
 
 ### Distribution
 
-Un skill vit dans un dépôt, dans le répertoire de l'utilisateur ou dans un plugin [3]. Deux canaux s'y ajoutent. Claude Code charge des skills fournis par des serveurs MCP (bêta, nommés `serveur:skill`, v2.1.332 du 25/11/2026) [10] ; depuis la v2.1.347 (14/12/2026), aussi sur Bedrock, Vertex et Foundry, hors `claude -p`, à condition qu'un administrateur règle `disableDirectMcpSkills` à `false` [11]. GitHub Copilot synchronise depuis le 17/12/2026 les skills, agents et instructions personnels d'un répertoire `.copilot` du dépôt *dotfiles* de l'utilisateur vers ses sessions cloud, quel que soit le client qui les lance [12] **(Daté)**.
+Un skill vit dans un dépôt, dans le répertoire de l'utilisateur ou dans un plugin [3]. Deux canaux s'y ajoutent. Claude Code charge des skills fournis par des serveurs MCP (bêta, nommés `serveur:skill`, v2.1.332 du 25/11/2026) [11] ; depuis la v2.1.347 (14/12/2026), aussi sur Bedrock, Vertex et Foundry, hors `claude -p`, à condition qu'un administrateur règle `disableDirectMcpSkills` à `false` [12]. GitHub Copilot synchronise depuis le 17/12/2026 les skills, agents et instructions personnels d'un répertoire `.copilot` du dépôt *dotfiles* de l'utilisateur vers ses sessions cloud, quel que soit le client qui les lance [13] **(Daté)**.
 
 ### Scripts et déterminisme
 
@@ -83,7 +83,7 @@ Un script fourni avec un skill s'exécute sans que son code entre dans le contex
 4. **Protéger les skills à effet de bord** par `disable-model-invocation: true` [5].
 5. **Déporter le volumineux** dans `references/` et le déterministe dans `scripts/`.
 6. **Valider le format** avec l'outil de la spécification (`skills-ref validate`) [2] ou `claude plugin validate` pour un plugin [7].
-7. **Évaluer le comportement**, pas seulement le format : GitHub propose d'écrire d'abord la tâche et des critères de réussite assez précis pour juger un résultat (« Fits in five bullets or fewer »), de les tester sur deux ou trois entrées réelles, dont une qui avait exigé une correction, puis de comparer les modèles ; des critères qui se contentent de reprendre les instructions du skill risquent de manquer ce qu'il omet [13] (voir [chapitre 09](09-verification-et-evaluation.md)).
+7. **Évaluer le comportement**, pas seulement le format : GitHub propose d'écrire d'abord la tâche et des critères de réussite assez précis pour juger un résultat (« Fits in five bullets or fewer »), de les tester sur deux ou trois entrées réelles, dont une qui avait exigé une correction, puis de comparer les modèles ; des critères qui se contentent de reprendre les instructions du skill risquent de manquer ce qu'il omet [14] (voir [chapitre 09](09-verification-et-evaluation.md)).
 
 ## Pièges et anti-patterns
 
@@ -94,8 +94,8 @@ Un script fourni avec un skill s'exécute sans que son code entre dans le contex
 
 ## État du débat
 
-- **Gouvernance désormais neutre.** Le document de gouvernance adopté le 04/11/2026 fait du projet « Agent Skills a Series of LF Projects, LLC », la structure de la Linux Foundation qui héberge déjà MCP, avec un comité technique de mainteneurs nommés à titre individuel et la règle « No seats are reserved for specific companies » [9]. Les commits correspondants sont intitulés « AAIF Donation », ce qui le rattache à l'Agentic AI Foundation, comme AGENTS.md [9]. Le format n'est donc plus porté par le seul éditeur qui l'a créé. **Daté.**
-- **Skills ou serveurs MCP ?** La révision 2026-07-28 de MCP introduit une extension « skills over MCP » [8] : la frontière entre les deux mécanismes de distribution reste à stabiliser. Claude Code l'implémente en bêta, désactivée par défaut sur les clouds tiers (voir « Distribution ») [10], [11]. **Émergent.**
+- **Gouvernance désormais neutre.** Le document de gouvernance adopté le 04/11/2026 fait du projet « Agent Skills a Series of LF Projects, LLC », la structure de la Linux Foundation qui héberge déjà MCP, avec un comité technique de mainteneurs nommés à titre individuel et la règle « No seats are reserved for specific companies » [9]. Les commits correspondants sont intitulés « AAIF Donation », ce qui le rattache à l'Agentic AI Foundation, comme AGENTS.md [9] ; Anthropic a annoncé cette donation le 22/10/2026 et propose une feuille de route comprenant des versions numérotées, un processus formel de propositions et des recommandations de sécurité pour les auteurs et les installateurs de skills [10]. Le format n'est donc plus porté par le seul éditeur qui l'a créé. **Daté.**
+- **Skills ou serveurs MCP ?** La révision 2026-07-28 de MCP introduit une extension « skills over MCP » [8], et Claude Code v2.1.332 (25/11/2026) charge en bêta les skills fournis par des serveurs MCP, affichés « as `server:skill` in the `/` menu » [11] ; depuis la v2.1.347, elle s'étend aux clouds tiers, désactivée par défaut (voir « Distribution ») [12]. La frontière entre les deux mécanismes de distribution reste à stabiliser. **Émergent.**
 
 ## Dans ce dépôt
 
@@ -115,7 +115,8 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 7. **[O]** Anthropic, *Plugin marketplaces*. <https://code.claude.com/docs/en/plugin-marketplaces>
 8. **[O]** Model Context Protocol, *Changelog* de la révision 2026-07-28. <https://modelcontextprotocol.io/specification/2026-07-28/changelog>
 9. **[O]** Agent Skills, *Agent Skills Governance*, adopté le 04/11/2026, et commits « AAIF Donation » du même jour, consultés le 2026-11-28. <https://github.com/agentskills/agentskills/blob/main/GOVERNANCE.md>
-10. **[O]** Anthropic, *Changelog* (Claude Code), v2.1.332, 25/11/2026, consulté le 2026-11-27. <https://code.claude.com/docs/en/changelog>
-11. **[O]** Anthropic, notes de version de Claude Code, v2.1.345 et v2.1.347, 10 et 14/12/2026, consultées le 2026-12-18 sur GitHub. <https://github.com/anthropics/claude-code/releases>
-12. **[O]** GitHub, *Customize GitHub Copilot in the cloud with dotfiles*, 17/12/2026, consulté le 2026-12-18. <https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/>
-13. **[O]** Geraghty, Venkatrajan (GitHub), *How to use evals to make GitHub Copilot more effective*, 16/12/2026, consulté le 2026-12-18. <https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/>
+10. **[O]** Anthropic, *Donating Agent Skills to the Agentic AI Foundation*, 22/10/2026, consulté le 2026-11-30. <https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation>
+11. **[O]** Anthropic, *Changelog* (Claude Code), v2.1.332, 25/11/2026, consulté le 2026-11-30. <https://code.claude.com/docs/en/changelog>
+12. **[O]** Anthropic, notes de version de Claude Code, v2.1.345 et v2.1.347, 10 et 14/12/2026, consultées le 2026-12-18 sur GitHub. <https://github.com/anthropics/claude-code/releases>
+13. **[O]** GitHub, *Customize GitHub Copilot in the cloud with dotfiles*, 17/12/2026, consulté le 2026-12-18. <https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/>
+14. **[O]** Geraghty, Venkatrajan (GitHub), *How to use evals to make GitHub Copilot more effective*, 16/12/2026, consulté le 2026-12-18. <https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/>
