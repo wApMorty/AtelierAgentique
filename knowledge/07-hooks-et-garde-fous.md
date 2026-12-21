@@ -2,7 +2,7 @@
 chapitre: 07
 titre: Hooks et garde-fous
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-21
 ---
 
 # 07 — Hooks et garde-fous
@@ -42,6 +42,7 @@ Claude Code expose plus d'une trentaine d'événements [1] **(Daté)**. Les plus
 | `PreCompact` / `PostCompact` | Autour d'une compaction | Sauvegarder ou réinjecter |
 | `PreSkillShellCommand` | Au chargement d'un skill ou d'une commande | Refuser les commandes shell en ligne qu'il contient (ajouté en v2.1.332, 25/11/2026) [8] |
 | `PermissionDenied` | Après un refus de permission | `retry: true` invite l'agent à refaire l'appel refusé, « only if you asked for that call » depuis la v2.1.331 [8] |
+| `Interrupt` | Quand une interruption met fin au tour | Journaliser ; ne peut rien bloquer (code 2 et JSON ignorés), délai de 30 secondes (ajouté en v2.1.335) [1], [8] |
 
 ### Configuration
 
@@ -83,6 +84,9 @@ En JSON, `PreToolUse` peut renvoyer `permissionDecision` (`allow`, `deny`, `ask`
 - **Délais** : 600 secondes par défaut pour un hook `command`, moins pour certains événements [1] **(Daté)**.
 - **Plafond sur `Stop`** : après huit blocages consécutifs sans appel d'outil, l'arrêt est accordé quand même [2] **(Daté)**. Un hook `Stop` ne peut donc pas boucler indéfiniment.
 - **Le filtre par texte de commande est contournable** : un garde-fou qui cherche `rm -rf` dans une chaîne ne voit pas `find . -delete` ni un script qui supprime. Les règles `deny` de Claude Code ont la même limite : `Bash(curl *)` n'arrête pas `sh -c 'curl …'` [3]. Pour une garantie réelle, le bac à sable ([chapitre 10](10-securite.md)).
+- **Mode `auto` et approbations par hook** : depuis la v2.1.345 (10/12/2026), le mode `auto` ignore les approbations (`allow`) des hooks déclarés dans un skill, une commande ou un agent ; seuls ceux des réglages et des plugins peuvent encore approuver. Depuis la v2.1.346, il examine aussi les modifications que l'agent apporte aux scripts de ses propres hooks `PreToolUse` et `PermissionRequest` [8]. Un garde-fou qui doit approuver se déclare donc dans un plugin ou dans les réglages. **Daté.**
+- **Perte de connexion d'un hook `mcp_tool`** : depuis la v2.1.353 (18/12/2026), un tel hook bloque dans certains cas l'action gardée quand la connexion ou la session de son serveur est perdue ; `"onFailure": "continue"` rétablit le passage [8]. La référence des hooks consultée le 2026-12-21 décrit encore une erreur non bloquante par défaut [1] : **Non vérifié**, la documentation semble en retard sur la version.
+- **`disableAllHooks` et préséance des réglages** : selon la v2.1.353, `disableAllHooks` et `disableSkillShellExecution` posés dans les réglages utilisateur l'emportent désormais sur le `.claude/settings.json` d'un projet, mais pas sur `settings.local.json` [8] ; la référence des hooks consultée le même jour affirme l'inverse (« a `"disableAllHooks": false` in a project's `.claude/settings.json` overrides a `true` in your user settings ») et recommande `--settings '{"disableAllHooks": true}'` pour une exécution [1]. **Contesté** entre deux sources officielles ; dans tous les cas, seul un réglage géré désactive les hooks gérés [1].
 - **Les hooks héritent de l'environnement** et s'exécutent avec les droits de l'utilisateur [1] : un hook est du code à relire comme tel.
 
 ### Les garde-fous usuels
@@ -127,11 +131,11 @@ Geoffrey Huntley, cité par Simon Willison, décrit un hook de pré-commit qui r
 
 Consultées le 2026-11-26 ou le 2026-11-27.
 
-1. **[O]** Anthropic, *Hooks reference*. <https://code.claude.com/docs/en/hooks>
+1. **[O]** Anthropic, *Hooks reference*, consultée de nouveau le 2026-12-21 (lue en partie sous forme résumée). <https://code.claude.com/docs/en/hooks>
 2. **[O]** Anthropic, *Best practices for Claude Code*. <https://code.claude.com/docs/en/best-practices>
 3. **[O]** Anthropic, *Configure permissions*. <https://code.claude.com/docs/en/permissions>
 4. **[O]** Anthropic, *Plugins reference*. <https://code.claude.com/docs/en/plugins-reference>
 5. **[E]** Willison, notes du tag *coding-agents* (citation de Geoffrey Huntley, 13/10/2026). <https://simonwillison.net/tags/coding-agents/>
 6. **[O]** GitHub, *Customization cheat sheet*. <https://docs.github.com/en/copilot/reference/customization-cheat-sheet>
 7. **[O]** OpenAI, *Hooks* (Codex). <https://learn.chatgpt.com/docs/hooks>
-8. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.328 à 2.1.332, 19 au 25/11/2026, consulté le 2026-11-27. <https://code.claude.com/docs/en/changelog>
+8. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.328 à 2.1.332 (19 au 25/11/2026, consulté le 2026-11-27), 2.1.335 et 2.1.345 à 2.1.353 (03 au 18/12/2026, consulté le 2026-12-21). <https://code.claude.com/docs/en/changelog>

@@ -2,7 +2,7 @@
 chapitre: 10
 titre: Sécurité
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-21
 ---
 
 # 10 — Sécurité
@@ -61,13 +61,16 @@ Points de détail qui comptent :
 - en mode `auto`, les résultats d'outils sont retirés des requêtes au classifieur, pour qu'un contenu hostile ne puisse pas le manipuler directement [7] **(Non vérifié en texte intégral)** ;
 - le bac à sable est désactivé par défaut (`/sandbox` pour l'activer) ; s'il n'est pas disponible sur la plateforme, les commandes s'exécutent sans lui, sauf `failIfUnavailable` [8] ;
 - sous Windows natif, le bac à sable n'existe pas ; la documentation recommande WSL2 [8] ;
-- WebFetch passe par un appel de modèle séparé et ne renvoie à l'agent qu'un résumé [2].
+- WebFetch passe par un appel de modèle séparé et ne renvoie à l'agent qu'un résumé [2] ;
+- depuis la v2.1.345 (10/12/2026), le mode `auto` examine aussi les commandes exécutées dans le bac à sable : `sandbox.autoAllowBashIfSandboxed` ne suffit plus à les approuver ; depuis la v2.1.346, le bac à sable garde en lecture seule le programme de Claude Code lui-même [12] **(Daté)** ;
+- **Évolutions annoncées, contredites par la documentation** : selon le changelog, une règle `allow` comme `Bash(rm *)` ne couvre plus la commande lancée par `xargs` (v2.1.347, 14/12/2026), et une règle `deny` ou `ask` peut viser un seul paramètre d'un outil MCP dans les réglages, par exemple `mcp__github__create_pull_request(repo:acme*)` (v2.1.352, 17/12/2026) [12]. La page *Configure permissions* consultée le 2026-12-21 affirme encore qu'une règle `Bash(grep *)` couvre `xargs grep pattern` et que les règles `mcp__` à parenthèses sont ignorées au chargement d'un fichier de réglages, seul `--disallowedTools` les acceptant [6]. **Non vérifié** : tester le comportement de la version installée avant de s'y fier ;
+- côté Codex, la v0.179.0 (17/12/2026) exige une approbation distincte pour relancer hors du bac à sable une commande qui y a échoué [14].
 
 **Alternative : le bac à sable externe.** Willison et Prime Radiant décrivent un schéma où le code exécuté par l'agent tourne dans un bac à sable dédié tandis que l'agent reste à l'extérieur ; trois implémentations (v86 en WebAssembly, Apple Containers, QEMU via Quicksand) exposent la même API locale, avec un proxy HTTP en liste blanche et une substitution des identifiants qui permet des appels authentifiés « without sharing a secret with the agent » [13]. L'auteur y voit un terrain d'expérimentation, non une solution éprouvée. **Émergent.**
 
 ### Secrets
 
-Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans la ligne de commande, `claude mcp add-json <nom> -` lit la configuration d'un serveur MCP sur l'entrée standard (v2.1.327, 17/11/2026) [12]. Le bac à sable autorise par défaut la lecture de `~/.ssh` et `~/.aws/credentials` [8]. Protections complémentaires : règles `deny` sur la lecture des fichiers de secrets (exemple de l'éditeur : `Read(./.env)`) [9], hook qui refuse l'écriture de motifs de clés ([chapitre 07](07-hooks-et-garde-fous.md)), secrets hors du dépôt, et, pour les exécutions en CI, secrets dans le gestionnaire de la plateforme : « Never commit API keys or OAuth tokens directly to your repository » [10].
+Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans la ligne de commande, `claude mcp add-json <nom> -` lit la configuration d'un serveur MCP sur l'entrée standard (v2.1.327, 17/11/2026) [12]. Le bac à sable autorisait par défaut la lecture de `~/.ssh` et `~/.aws/credentials` [8] ; depuis la v2.1.341 (09/12/2026), les commandes du bac à sable ne lisent plus par défaut les identifiants enregistrés (SSH, fournisseurs cloud et apparentés), sauf autorisation par `sandbox.filesystem.allowRead` ou `sandbox.credentials.preset` [12] **(Daté ; la page *sandboxing* n'a pas été relue)**. Protections complémentaires : règles `deny` sur la lecture des fichiers de secrets (exemple de l'éditeur : `Read(./.env)`) [9], hook qui refuse l'écriture de motifs de clés ([chapitre 07](07-hooks-et-garde-fous.md)), secrets hors du dépôt, et, pour les exécutions en CI, secrets dans le gestionnaire de la plateforme : « Never commit API keys or OAuth tokens directly to your repository » [10].
 
 ### Chaîne d'approvisionnement
 
@@ -111,11 +114,12 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 3. **[P]** Beurer-Kellner, Fischer (Invariant Labs), *MCP Security Notification: Tool Poisoning Attacks*, 01/04/2025. Éditeur d'une solution de protection. <https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks>
 4. **[O]** Zhang, Lazuka, Murag (Anthropic), *Equipping agents for the real world with Agent Skills*, 16/10/2025. <https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills>
 5. **[P]** OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications for 2026*, 09/12/2025. <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/>
-6. **[O]** Anthropic, *Configure permissions*. <https://code.claude.com/docs/en/permissions>
+6. **[O]** Anthropic, *Configure permissions*, consultée de nouveau le 2026-12-21. <https://code.claude.com/docs/en/permissions>
 7. **[O]** Anthropic, *Choose a permission mode* (lu en partie sous forme résumée). <https://code.claude.com/docs/en/permission-modes>
 8. **[O]** Anthropic, *Configure the sandboxed Bash tool* (lu en partie sous forme résumée). <https://code.claude.com/docs/en/sandboxing>
 9. **[O]** Anthropic, *Best practices for Claude Code*. <https://code.claude.com/docs/en/best-practices>
 10. **[O]** Anthropic, *Claude Code GitHub Actions*. <https://code.claude.com/docs/en/github-actions>
 11. **[O]** Model Context Protocol, *Security Best Practices*. <https://modelcontextprotocol.io/specification/latest/basic/security_best_practices>
-12. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.327 et 2.1.329, 17 et 19/11/2026, consulté le 2026-11-27. <https://code.claude.com/docs/en/changelog>
+12. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.327 et 2.1.329 (17 et 19/11/2026, consulté le 2026-11-27), 2.1.341 et 2.1.345 à 2.1.352 (09 au 17/12/2026, consulté le 2026-12-21). <https://code.claude.com/docs/en/changelog>
 13. **[P]** Willison, *External sandboxes for coding agents*, 17/11/2026, consulté le 2026-11-27 ; billet de lien vers Prime Radiant, avec qui l'auteur a travaillé (article source non lu). <https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/>
+14. **[O]** OpenAI, *Changelog* (Codex), Codex CLI 0.179.0, 17/12/2026, consulté le 2026-12-21. <https://learn.chatgpt.com/docs/changelog>

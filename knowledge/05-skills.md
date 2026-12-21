@@ -2,7 +2,7 @@
 chapitre: 05
 titre: Skills
 statut: relu
-derniere_revision: 2026-11-30
+derniere_revision: 2026-12-21
 ---
 
 # 05 — Skills
@@ -85,12 +85,13 @@ Un script fourni avec un skill s'exécute sans que son code entre dans le contex
 - **La description vague** (« aide pour le code ») : le skill ne se déclenche jamais, ou toujours.
 - **Le skill encyclopédique** : un `SKILL.md` de mille lignes annule le bénéfice de la divulgation progressive.
 - **Le skill tiers non audité** : Anthropic avertit que des skills malveillants peuvent « direct Claude to exfiltrate data » ; n'installer que des sources de confiance et auditer scripts, dépendances et accès réseau [1].
+- **Les arguments positionnels au-delà de `$9`** : depuis la v2.1.347 (14/12/2026), `$N` ne prend qu'un chiffre (`$10` se lit `$1` suivi de `0`) et un `$N` collé à une ou deux capitales (`ID$1`) n'est plus substitué ; l'éditeur renvoie à `$ARGUMENTS[N]` [11]. Depuis la v2.1.348, en `claude -p`, une ligne `!` qui reçoit des arguments au-delà d'un mot simple n'est plus exécutée au chargement mais laissée à l'agent [11]. **Daté.**
 - **Les extensions non signalées** : un champ propre à Claude Code dans un skill présenté comme portable. **Non vérifié** : le comportement exact de chaque outil tiers face à une clé inconnue (ignorée ou rejetée) n'a pas été confirmé dans les documentations consultées.
 
 ## État du débat
 
 - **Gouvernance désormais neutre.** Le document de gouvernance adopté le 04/11/2026 fait du projet « Agent Skills a Series of LF Projects, LLC », la structure de la Linux Foundation qui héberge déjà MCP, avec un comité technique de mainteneurs nommés à titre individuel et la règle « No seats are reserved for specific companies » [9]. Les commits correspondants sont intitulés « AAIF Donation », ce qui le rattache à l'Agentic AI Foundation, comme AGENTS.md [9] ; Anthropic a annoncé cette donation le 22/10/2026 et propose une feuille de route comprenant des versions numérotées, un processus formel de propositions et des recommandations de sécurité pour les auteurs et les installateurs de skills [10]. Le format n'est donc plus porté par le seul éditeur qui l'a créé. **Daté.**
-- **Skills ou serveurs MCP ?** La révision 2026-07-28 de MCP introduit une extension « skills over MCP » [8], et Claude Code v2.1.332 (25/11/2026) charge en bêta les skills fournis par des serveurs MCP, affichés « as `server:skill` in the `/` menu » [11] : la frontière entre les deux mécanismes de distribution reste à stabiliser. **Émergent.**
+- **Skills ou serveurs MCP ?** La révision 2026-07-28 de MCP introduit une extension « skills over MCP » [8], et Claude Code v2.1.332 (25/11/2026) charge en bêta les skills fournis par des serveurs MCP, affichés « as `server:skill` in the `/` menu » [11]. La v2.1.353 (18/12/2026) les déclare « generally available » ; sur Bedrock, Vertex et Foundry, ils restent en bêta et dépendent d'un réglage d'administration (`disableDirectMcpSkills`, v2.1.347) [11]. Un skill servi par MCP n'a pas les capacités d'un skill local : la documentation exclut notamment les champs `allowed-tools`, `hooks`, `model`, `context` et `agent`, les commandes `!` et les références `@`, et précise qu'une règle `allow` au nom du skill ne dispense pas de la demande de permission, qui se règle au niveau du serveur [3]. Le skill MCP est donc un canal de distribution d'instructions, non d'automatisation ; la frontière entre les deux mécanismes reste à stabiliser côté standard. **Émergent.**
 
 ## Dans ce dépôt
 
@@ -111,4 +112,4 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 8. **[O]** Model Context Protocol, *Changelog* de la révision 2026-07-28. <https://modelcontextprotocol.io/specification/2026-07-28/changelog>
 9. **[O]** Agent Skills, *Agent Skills Governance*, adopté le 04/11/2026, et commits « AAIF Donation » du même jour, consultés le 2026-11-28. <https://github.com/agentskills/agentskills/blob/main/GOVERNANCE.md>
 10. **[O]** Anthropic, *Donating Agent Skills to the Agentic AI Foundation*, 22/10/2026, consulté le 2026-11-30. <https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation>
-11. **[O]** Anthropic, *Changelog* (Claude Code), v2.1.332, 25/11/2026, consulté le 2026-11-30. <https://code.claude.com/docs/en/changelog>
+11. **[O]** Anthropic, *Changelog* (Claude Code), v2.1.332 (25/11/2026), v2.1.347 (14/12/2026), v2.1.348 (15/12/2026) et v2.1.353 (18/12/2026), consulté le 2026-12-21. <https://code.claude.com/docs/en/changelog>
