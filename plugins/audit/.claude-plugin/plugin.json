@@ -1,0 +1,13 @@
+{
+  "name": "audit",
+  "version": "0.1.0",
+  "description": "Audit de la maturité agentique d'un dépôt : diagnostiquer, prioriser, corriger.",
+  "author": {
+    "name": "wApMorty",
+    "url": "https://github.com/wApMorty"
+  },
+  "homepage": "https://github.com/wApMorty/AtelierAgentique/tree/main/plugins/audit",
+  "repository": "https://github.com/wApMorty/AtelierAgentique",
+  "license": "MIT",
+  "keywords": ["audit", "agents", "configuration", "securite"]
+}

@@ -21,7 +21,7 @@ Chaque composant du système cite le chapitre qui justifie sa conception : le sy
 | Dossier | Contenu | État |
 |---|---|---|
 | [`knowledge/`](knowledge/) | Base de connaissances : 15 chapitres sourcés et un glossaire | Relue |
-| [`plugins/`](plugins/) | Plugins Claude Code : [`workflow`](plugins/workflow/), [`garde-fous`](plugins/garde-fous/) | Version 0.1.0, testés |
+| [`plugins/`](plugins/) | Plugins Claude Code : [`workflow`](plugins/workflow/), [`garde-fous`](plugins/garde-fous/), [`audit`](plugins/audit/) | Version 0.1.0, testés |
 | [`veille/`](veille/) | Veille hebdomadaire automatisée | Prête ; tâche planifiée à créer |
 | [`labs/`](labs/) | Exercices pratiques en TypeScript/Angular et Python | 3 labs |
 | [`talks/`](talks/) | Gabarits et plans de présentation | Gabarit et skill `talk` |
@@ -35,9 +35,10 @@ Dans Claude Code :
 /plugin marketplace add wApMorty/AtelierAgentique
 /plugin install workflow@atelier-agentique
 /plugin install garde-fous@atelier-agentique
+/plugin install audit@atelier-agentique
 ```
 
-Les deux plugins s'installent indépendamment. Les skills suivent le standard ouvert [Agent Skills](https://agentskills.io) et restent utilisables sous GitHub Copilot et Codex ; les hooks et subagents sont propres à Claude Code. Le détail figure dans l'[ADR-003](docs/decisions/ADR-003-portabilite.md) et dans le README de chaque plugin.
+Les trois plugins s'installent indépendamment. Les skills suivent le standard ouvert [Agent Skills](https://agentskills.io) et restent utilisables sous GitHub Copilot et Codex ; les hooks et subagents sont propres à Claude Code. Le détail figure dans l'[ADR-003](docs/decisions/ADR-003-portabilite.md) et dans le README de chaque plugin.
 
 ## Naviguer dans la base
 

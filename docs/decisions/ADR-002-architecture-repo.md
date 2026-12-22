@@ -13,16 +13,17 @@ Le dépôt réunit une base de connaissances, un système agentique distribuable
 
 Le fichier `.claude-plugin/marketplace.json`, à la racine, déclare les plugins par chemin relatif. Installation : `/plugin marketplace add <owner>/<repo>`, puis `/plugin install <plugin>@<marketplace>` [1]. Validation en CI par `claude plugin validate` [1].
 
-### Deux plugins distribués, deux skills internes au dépôt
+### Trois plugins distribués, deux skills internes au dépôt
 
 | Composant | Nature | Contenu | Raison du découpage |
 |---|---|---|---|
 | `workflow` | plugin | Skills des cinq étapes de l'ADR-001, subagents `relecteur` et `chercheur` | Cœur réutilisable sur tout projet |
 | `garde-fous` | plugin | Hooks : blocage des commandes destructrices et de l'écriture de secrets, formatage/lint après édition, vérification avant fin de tâche | Propre à Claude Code ; activable indépendamment du workflow, y compris sur des projets où le workflow ne convient pas |
+| `audit` | plugin, ajouté le 2026-12-20 | Skills `diagnostiquer`, `prioriser`, `corriger` | Usage ponctuel, sur n'importe quel dépôt : l'installer à part évite de payer ses descriptions à chaque session de travail |
 | `veille` | skill de projet (`.claude/skills/`) | Commande `/veille` | N'a de sens que dans ce dépôt (elle modifie `knowledge/` et `veille/`) : la distribuer n'apporterait rien |
 | `talk` | skill de projet (`.claude/skills/`) | Génération de plans de présentation | Idem : dépend des chapitres de ce dépôt |
 
-Un troisième plugin ne sera créé que si un besoin d'installation séparée apparaît.
+Un nouveau plugin n'est créé que si un besoin d'installation séparée apparaît ; `audit` est le premier à remplir cette condition.
 
 ### Arborescence cible
 
@@ -35,11 +36,15 @@ Un troisième plugin ne sera créé que si un besoin d'installation séparée ap
 │   │   ├── skills/<etape>/SKILL.md
 │   │   ├── agents/{relecteur,chercheur}.md
 │   │   └── README.md
-│   └── garde-fous/
+│   ├── garde-fous/
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── hooks/hooks.json
+│   │   ├── scripts/          # implémentation des hooks
+│   │   ├── tests/
+│   │   └── README.md
+│   └── audit/
 │       ├── .claude-plugin/plugin.json
-│       ├── hooks/hooks.json
-│       ├── scripts/          # implémentation des hooks
-│       ├── tests/
+│       ├── skills/<etape>/SKILL.md
 │       └── README.md
 ├── .claude/skills/{veille,talk}/SKILL.md
 ├── knowledge/                # NN-slug.md, README.md (sommaire), glossaire.md
