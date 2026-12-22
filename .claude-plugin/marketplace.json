@@ -1,6 +1,6 @@
 {
   "name": "atelier-agentique",
-  "description": "Système de développement agentique : workflow outillé et garde-fous, justifiés par une base de connaissances sourcée.",
+  "description": "Système de développement agentique : workflow outillé, garde-fous et audit, justifiés par une base de connaissances sourcée.",
   "owner": {
     "name": "wApMorty",
     "url": "https://github.com/wApMorty"
@@ -15,6 +15,11 @@
       "name": "garde-fous",
       "source": "./plugins/garde-fous",
       "description": "Hooks de garde-fous : commandes destructrices, secrets, formatage et vérifications avant fin de tâche."
+    },
+    {
+      "name": "audit",
+      "source": "./plugins/audit",
+      "description": "Audit de la maturité agentique d'un dépôt : diagnostiquer, prioriser, corriger."
     }
   ]
 }

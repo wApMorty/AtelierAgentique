@@ -11,7 +11,7 @@ Base de connaissances sur l'engineering agentique, système de développement ag
 | Chemin | Contenu |
 |---|---|
 | `knowledge/` | Chapitres `NN-slug.md`, sommaire `README.md`, glossaire |
-| `plugins/` | Plugins du marketplace (`workflow`, `garde-fous`) |
+| `plugins/` | Plugins du marketplace (`workflow`, `garde-fous`, `audit`) |
 | `.claude-plugin/marketplace.json` | Manifeste du marketplace `atelier-agentique` |
 | `.claude/skills/` | Skills internes au dépôt (`veille`, `talk`) |
 | `veille/` | Sources, état, digests et prompt de la tâche planifiée |
@@ -58,4 +58,5 @@ python veille/collecter.py
 npx @anthropic-ai/claude-code plugin validate --strict .
 npx @anthropic-ai/claude-code plugin validate --strict plugins/workflow
 npx @anthropic-ai/claude-code plugin validate --strict plugins/garde-fous
+npx @anthropic-ai/claude-code plugin validate --strict plugins/audit
 ```
