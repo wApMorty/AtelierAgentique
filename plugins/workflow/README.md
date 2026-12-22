@@ -23,7 +23,7 @@ ou, en deux temps :
 |---|---|---|---|
 | 1. Cadrer | `/workflow:cadrer` | `specs/<slug>/spec.md` validée | [08](../../knowledge/08-workflows-developpement.md) |
 | 2. Planifier | `/workflow:planifier` | `specs/<slug>/plan.md` relu | [08](../../knowledge/08-workflows-developpement.md) |
-| 3. Implémenter | `/workflow:implementer [tâche]` | Un commit par tâche, tâche cochée | [08](../../knowledge/08-workflows-developpement.md) |
+| 3. Implémenter | `/workflow:implementer [tâches]` (sans précision : toutes les tâches non cochées) | Un commit par tâche, tâche cochée | [08](../../knowledge/08-workflows-developpement.md) |
 | 4. Vérifier | `/workflow:verifier` | Rapport critère par critère | [09](../../knowledge/09-verification-et-evaluation.md) |
 | 5. Relire | `/workflow:relire` | Rapport du relecteur indépendant | [08](../../knowledge/08-workflows-developpement.md), [09](../../knowledge/09-verification-et-evaluation.md) |
 
