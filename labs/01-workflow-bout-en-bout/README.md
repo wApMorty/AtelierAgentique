@@ -35,7 +35,7 @@ Contraintes de déroulement :
 
 1. `/workflow:cadrer` : la spec doit être écrite dans `specs/codes-promo/spec.md`. Répondez aux questions de l'agent ; relevez celles que l'énoncé laissait ouvertes.
 2. `/workflow:planifier` : relisez le plan **avant** toute ligne de code, et corrigez-le au moins une fois.
-3. `/workflow:implementer`, tâche par tâche.
+3. `/workflow:implementer` : l'agent enchaîne les tâches du plan, avec un commit pour chacune.
 4. `/workflow:verifier`.
 5. `/workflow:relire`, puis enregistrez le rapport du relecteur dans `specs/codes-promo/revue.md`.
 

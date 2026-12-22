@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Workflow de développement agentique : cadrer, planifier, implémenter, vérifier, relire.",
   "author": {
     "name": "wApMorty",
