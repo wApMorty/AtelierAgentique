@@ -4,7 +4,7 @@ Veille hebdomadaire automatisée : elle parcourt une liste curatée de sources, 
 
 | Fichier | Rôle |
 |---|---|
-| [`sources.yaml`](sources.yaml) | 25 sources curatées : URL, type, catégorie, niveau de confiance, justification |
+| [`sources.yaml`](sources.yaml) | 23 sources curatées : URL, type, catégorie, niveau de confiance, justification |
 | [`collecter.py`](collecter.py) | Collecte déterministe : une requête par source, déduplication, JSON compact des candidats ; aucune dépendance |
 | [`state.json`](state.json) | État persistant : dernière exécution, éléments vus (90 jours), empreintes des pages sans flux |
 | [`digests/`](digests/) | Un digest par semaine ISO (`AAAA-Sxx.md`) |
