@@ -52,6 +52,14 @@ Les offres Pro ont une limite par fenêtre de cinq heures et une limite hebdomad
 
 Mesure de l'essai à blanc du 2026-11-27 (fenêtre de 14 jours) : 25 requêtes, 62 candidats, un JSON d'environ 27 Ko soit de l'ordre de 7 000 tokens, 7 nouveautés retenues pour 2 lectures d'approfondissement (`veille/digests/2026-S48.md`). Une semaine ordinaire, avec un état déjà enregistré, produira moins de candidats.
 
+### Mise à jour du 2026-12-25 : sources inaccessibles
+
+Neuf sources sur 25 échouaient dans l'environnement cloud. Trois règles en découlent :
+
+- **Aucune source sur un dépôt GitHub** (`github.com`, `api.github.com/repos/…`) : le proxy GitHub refuse (403) les dépôts non rattachés à la session, quelle que soit la liste blanche ([documentation](https://code.claude.com/docs/en/cloud-environments#github-proxy), **O**, consultée le 2026-12-25). Les standards sont suivis par leur site ou par `raw.githubusercontent.com` ; les versions de Claude Code et de Codex, par leurs changelogs.
+- **La liste blanche porte sur l'hôte final** : `github.blog` redirige vers `blog.github.com`, qui doit donc y figurer.
+- **Une réponse trop volumineuse est une erreur explicite** : tronquée, elle passait pour un flux mal formé (cas de METR).
+
 ## Alternatives écartées
 
 - **Validation dans la conversation de la tâche, puis push** : écartée par le propriétaire pour éviter une relecture hebdomadaire de la session.
@@ -65,7 +73,7 @@ Mesure de l'essai à blanc du 2026-11-27 (fenêtre de 14 jours) : 25 requêtes, 
 - **Consommation réelle d'une exécution cloud** : inconnue faute de chiffres publiés [4] ; à mesurer (`/usage`) lors de la première exécution planifiée, puis ajuster les plafonds.
 - **Déclenchement du workflow de notification** : une PR ouverte avec le `GITHUB_TOKEN` d'Actions ne déclenche pas d'autres workflows ; une PR ouverte par l'identité de l'application GitHub de Claude devrait le faire. **Non vérifié** tant que la tâche n'a pas tourné.
 - **TLS en local** : lors de l'essai à blanc sous Windows, sept sources ont échoué à la vérification des certificats par l'interpréteur Python local, alors que `curl` les atteint ; défaut probable du magasin de certificats local, sans effet attendu dans l'environnement cloud Linux. La vérification TLS n'est jamais désactivée.
-- **Liste blanche réseau des tâches planifiées** : documentée pour les environnements cloud [2] ; son application identique aux tâches planifiées est à confirmer [1].
+- **Liste blanche réseau des tâches planifiées** : confirmée par les exécutions S48 à S52, où les hôtes hors liste ont été refusés.
 - Le statut « research preview » des tâches planifiées implique que leur comportement peut changer [1].
 
 ## Sources

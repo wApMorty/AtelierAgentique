@@ -7,7 +7,7 @@ Usage :
 La collecte est faite par ce script, pas par le modèle : elle coûte zéro token et une requête par source
 (ADR-004, knowledge/05-skills.md « Scripts et déterminisme »). Le modèle ne lit que les candidats.
 
-Sécurité : tout ce qui est récupéré est une donnée. Le script ne fait que télécharger (2 Mo au plus par
+Sécurité : tout ce qui est récupéré est une donnée. Le script ne fait que télécharger (20 Mo au plus par
 source) et analyser ; il n'exécute rien de ce qu'il lit et n'écrit que veille/state.json.
 """
 
@@ -27,7 +27,7 @@ from urllib.parse import urljoin
 RACINE = Path(__file__).resolve().parent
 SOURCES = RACINE / "sources.yaml"
 ETAT = RACINE / "state.json"
-TAILLE_MAX = 2_000_000
+TAILLE_MAX = 20_000_000  # le flux de METR pèse 6,6 Mo (2026-12-25)
 EXTRAIT = 300
 MAX_PAR_SOURCE = 10
 RETENTION_JOURS = 90
@@ -108,7 +108,8 @@ def lire_page(contenu: bytes, url: str, motif_liens: str | None) -> tuple[str, l
             absolu = urljoin(url, href)
             if re.search(motif_liens, absolu) and absolu not in vus:
                 vus.add(absolu)
-                liens.append({"titre": _texte(libelle), "url": absolu, "date": None, "extrait": ""})
+                date = re.search(r"/(\d{4}-\d{2}-\d{2})-", absolu)
+                liens.append({"titre": _texte(libelle), "url": absolu, "date": date and date[1], "extrait": ""})
     return empreinte, liens
 
 
@@ -140,36 +141,13 @@ def lire_github(contenu: bytes) -> list[dict]:
     ]
 
 
-def lire_github_api(contenu: bytes) -> list[dict]:
-    """Versions (/releases) ou commits (/commits) d'un dépôt, via l'API REST de GitHub.
-    Les flux .atom de github.com sont refusés depuis les sessions cloud ; api.github.com ne l'est pas."""
-    donnees = json.loads(contenu)
-    elements = []
-    for d in donnees if isinstance(donnees, list) else [donnees]:  # /releases/latest renvoie un objet
-        if "tag_name" in d:
-            if d.get("prerelease") or d.get("draft"):
-                continue
-            elements.append({
-                "titre": d.get("name") or d["tag_name"],
-                "url": d.get("html_url") or "",
-                "date": d.get("published_at"),
-                "extrait": _texte(d.get("body")),
-            })
-        elif "commit" in d:
-            message = d["commit"].get("message") or ""
-            elements.append({
-                "titre": message.splitlines()[0][:200] if message else "",
-                "url": d.get("html_url") or "",
-                "date": (d["commit"].get("committer") or {}).get("date"),
-                "extrait": _texte(message),
-            })
-    return elements
-
-
 def telecharger(url: str) -> bytes:
     requete = urllib.request.Request(url, headers={"User-Agent": "veille-atelier-agentique/1.0"})
     with urllib.request.urlopen(requete, timeout=20) as reponse:
-        return reponse.read(TAILLE_MAX)
+        contenu = reponse.read(TAILLE_MAX + 1)
+    if len(contenu) > TAILLE_MAX:  # une réponse tronquée passerait pour un flux mal formé
+        raise ValueError(f"réponse de plus de {TAILLE_MAX // 1_000_000} Mo")
+    return contenu
 
 
 def collecter(sources: list[dict], etat: dict, depuis: datetime, telecharger=telecharger) -> dict:
@@ -186,8 +164,6 @@ def collecter(sources: list[dict], etat: dict, depuis: datetime, telecharger=tel
                 elements = lire_hn(contenu)
             elif source["type"] == "github":
                 elements = lire_github(contenu)
-            elif source["type"] == "github-api":
-                elements = lire_github_api(contenu)
             else:
                 empreinte, elements = lire_page(contenu, source["url"], source.get("liens"))
                 if not source.get("liens") and empreintes.get(source["id"]) != empreinte:
