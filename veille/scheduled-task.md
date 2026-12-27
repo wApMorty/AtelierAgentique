@@ -30,25 +30,28 @@ Applique exactement le skill .claude/skills/veille/SKILL.md, mode « planifié �
    - domaines autorisés, un par ligne (GitHub est déjà inclus par défaut) :
 
      ```text
+     agents.md
      api.github.com
+     blog.github.com
+     blog.modelcontextprotocol.io
      claude.dev
      code.claude.com
      cursor.com
      genai.owasp.org
-     github.blog
      hn.algolia.com
      learn.chatgpt.com
      martinfowler.com
      metr.org
      newsletter.kentbeck.com
      openai.com
+     raw.githubusercontent.com
      simonwillison.net
      www.anthropic.com
      www.dbreunig.com
      www.thoughtworks.com
      ```
 
-   Toute source ajoutée à `sources.yaml` exige l'ajout de son domaine ici. Risque résiduel : GitHub, autorisé par défaut, reste une voie de sortie possible ([chapitre 10](../knowledge/10-securite.md)) ; d'où le périmètre restreint de l'application GitHub et la revue humaine de chaque PR.
+   Toute source ajoutée à `sources.yaml` exige l'ajout de son domaine ici (vérifié par un test) **et dans l'environnement cloud** (à faire à la main). Autoriser `api.github.com` ne donne accès qu'à la recherche : le proxy GitHub refuse (403) les dépôts non rattachés à la session ([documentation](https://code.claude.com/docs/en/cloud-environments#github-proxy), consultée le 2026-12-25). Risque résiduel : GitHub, autorisé par défaut, reste une voie de sortie possible ([chapitre 10](../knowledge/10-securite.md)) ; d'où le périmètre restreint de l'application GitHub et la revue humaine de chaque PR.
 4. **Créer la tâche** : claude.ai/code/routines, « Nouvelle tâche », « Configurer manuellement » :
    - nom `Veille hebdomadaire AtelierAgentique`, instructions : le prompt ci-dessus ;
    - déclencheur « Planification », « Hebdomadaire », lundi, 07:07 (heure locale ; éviter les heures pile, les exécutions pouvant démarrer en retard) ;

@@ -1,10 +1,13 @@
 """Tests de veille/collecter.py, sans réseau. Lancement : python -m unittest veille/test_collecter.py"""
 
-import json
+import io
+import re
 import sys
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import collecter  # noqa: E402
@@ -55,18 +58,23 @@ class Collecter(unittest.TestCase):
         resultat = collecter.collecter([sans_liens], etat, DEPUIS, telecharger=lambda url: PAGE)
         self.assertEqual(resultat["pages_modifiees"], [])
 
-    def test_api_github_versions_et_commits(self):
-        versions = json.dumps([
-            {"tag_name": "v2", "name": "v2", "html_url": "https://g/v2", "published_at": "2026-11-20T00:00:00Z", "prerelease": False, "body": "Nouveau"},
-            {"tag_name": "v3-alpha", "html_url": "https://g/v3", "published_at": "2026-11-21T00:00:00Z", "prerelease": True},
-        ]).encode()
-        commits = json.dumps([
-            {"html_url": "https://g/c1", "commit": {"message": "Ajoute la gouvernance\n\nDétail", "committer": {"date": "2026-11-22T00:00:00Z"}}},
-        ]).encode()
-        pages = {"https://api/versions": versions, "https://api/commits": commits}
-        sources = [{"id": "v", "url": "https://api/versions", "type": "github-api"}, {"id": "c", "url": "https://api/commits", "type": "github-api"}]
-        resultat = collecter.collecter(sources, {}, DEPUIS, telecharger=pages.__getitem__)
-        self.assertEqual([(c["titre"], c["url"]) for c in resultat["candidats"]], [("v2", "https://g/v2"), ("Ajoute la gouvernance", "https://g/c1")])
+    def test_page_liens_dates_par_url(self):
+        page = b'<a href="/changelog/2026-11-20-copilot-neuf/">Neuf</a><a href="/changelog/2026-11-01-copilot-vieux/">Vieux</a>'
+        source = {"id": "chg", "url": "https://ex.org/changelog/", "type": "page", "liens": "/changelog/.*copilot"}
+        resultat = collecter.collecter([source], {}, DEPUIS, telecharger=lambda url: page)
+        self.assertEqual([(c["url"], c["date"]) for c in resultat["candidats"]], [("https://ex.org/changelog/2026-11-20-copilot-neuf/", "2026-11-20")])
+
+    def test_reponse_trop_volumineuse(self):
+        with mock.patch.object(collecter, "TAILLE_MAX", 3), mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b"1234")):
+            with self.assertRaisesRegex(ValueError, "plus de"):
+                collecter.telecharger("https://ex.org")
+
+    def test_domaines_dans_la_liste_blanche(self):
+        """Un domaine absent de la liste blanche documentée serait refusé dans l'environnement cloud."""
+        doc = (collecter.RACINE / "scheduled-task.md").read_text(encoding="utf-8")
+        autorises = set(re.search(r"```text\n(\s+agents\.md\n.*?)```", doc, re.DOTALL)[1].split())
+        sources = collecter.lire_sources(collecter.SOURCES.read_text(encoding="utf-8"))
+        self.assertEqual({urlsplit(s["url"]).hostname for s in sources}, autorises)
 
     def test_erreur_isolee(self):
         def panne(url):
