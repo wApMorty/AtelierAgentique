@@ -8,7 +8,7 @@ Chaque point renvoie au chapitre de [la base](https://github.com/wApMorty/Atelie
 |---|---|---|---|
 | Instructions | `CLAUDE.md` (racine et sous-répertoires), `.claude/rules/` | `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/` | `AGENTS.md` |
 | Skills | `.claude/skills/`, `.claude/commands/` | `.github/skills/`, `.claude/skills/`, `.agents/skills/` | `.agents/skills/` |
-| Subagents | `.claude/agents/` | `.github/agents/` | `.codex/agents/` |
+| Subagents et agents personnalisés | `.claude/agents/` | `.github/agents/` | `.codex/agents/` |
 | Hooks et permissions | `.claude/settings.json`, `.claude/settings.local.json` | `.github/hooks/` | `.codex/hooks.json`, `.codex/config.toml` |
 | MCP | `.mcp.json` | `mcp.json` (chemin variable selon l'IDE) ou réglages du dépôt sur GitHub | `.codex/config.toml` |
 | Plugins | `.claude-plugin/`, `enabledPlugins` dans les réglages | — | — |
@@ -46,6 +46,7 @@ Communs : scripts du projet (`package.json`, `Makefile`, `pyproject.toml`…), C
 | S3 | Un skill à effet de bord (commit, push, déploiement, message) exige une demande explicite | Chercher `disable-model-invocation` | 05 |
 | S4 | Un skill ou plugin tiers a une origine connue, et ses scripts ont été lus | Origine, scripts, accès réseau | 10 |
 | S5 | Un subagent a un rôle, des outils minimaux et un format de retour ; un relecteur n'écrit pas | Lire `tools` et le prompt | 06 |
+| S6 | Un agent personnalisé Copilot restreint les outils ou impose un modèle ; sinon, sa procédure relève d'un skill | Chercher `tools` (autre que `*`) et `model` dans `.github/agents/` ; sans objet s'il ne sert que de subagent (`user-invocable: false`) ou si l'équipe emploie un IDE sans skills (Eclipse, Xcode au 2026-12-28) | 06 |
 
 ## Hooks
 
