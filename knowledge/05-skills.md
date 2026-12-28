@@ -2,7 +2,7 @@
 chapitre: 05
 titre: Skills
 statut: relu
-derniere_revision: 2026-12-21
+derniere_revision: 2026-12-28
 ---
 
 # 05 — Skills
@@ -64,6 +64,8 @@ Le modèle décide de charger un skill d'après sa seule description. Une descri
 | Procédure ponctuelle, éventuellement outillée | Skill | Chargée à la demande |
 | Sous-tâche volumineuse à isoler | Subagent ([chapitre 06](06-subagents-et-orchestration.md)) | Fenêtre séparée |
 | Règle sans exception | Hook ([chapitre 07](07-hooks-et-garde-fous.md)) | Déterministe |
+
+Sous Copilot, un agent personnalisé qui ne restreint pas les outils et n'impose pas de modèle relève par défaut d'un skill : voir le test du [chapitre 06](06-subagents-et-orchestration.md#agent-personnalisé-ou-skill-).
 
 Un skill peut combiner plusieurs de ces mécanismes : `context: fork` l'exécute dans un subagent, et un skill peut déclarer ses propres hooks [3].
 

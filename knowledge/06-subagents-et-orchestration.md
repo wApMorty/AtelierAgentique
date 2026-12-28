@@ -2,7 +2,7 @@
 chapitre: 06
 titre: Subagents et orchestration
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-28
 ---
 
 # 06 — Subagents et orchestration
@@ -16,12 +16,15 @@ derniere_revision: 2026-11-27
 - décrire le fonctionnement d'un subagent dans Claude Code et le format de sa définition ;
 - identifier les tâches qui se prêtent à la délégation et celles qui ne s'y prêtent pas ;
 - concevoir un subagent : rôle, outils, modèle, format de retour ;
+- distinguer un agent personnalisé justifié d'un skill déguisé ;
 - organiser du travail parallèle sans conflit ;
 - situer le débat sur les systèmes multi-agents.
 
 ## Concepts clés
 
 **Subagent.** Agent lancé par l'agent principal, avec son propre prompt système, ses propres outils et sa propre fenêtre de contexte ; seul son résultat final revient à l'appelant [1], [2].
+
+**Agent personnalisé** (*custom agent*, Copilot). Configuration réutilisable qui réunit des instructions, des outils et, en option, un modèle pour un rôle donné [11]. L'utilisateur le sélectionne pour la conversation, où il reste actif jusqu'au changement d'agent ; un autre agent peut aussi l'appeler comme subagent [11]. Dans le premier cas, il n'isole aucun contexte.
 
 **Fork.** Variante qui démarre avec une copie de la conversation en cours ; ses appels d'outils restent également hors du contexte principal [2].
 
@@ -51,6 +54,27 @@ Les subagents intégrés Explore et Plan sont en lecture seule et démarrent san
 - **Des tokens** : chaque subagent consomme son propre budget ; dans le système de recherche d'Anthropic, un système multi-agents consomme environ 15 fois plus de tokens qu'une conversation [3].
 - **De la cohérence** : des agents qui écrivent en parallèle prennent des décisions implicites incompatibles [6].
 
+### Agent personnalisé ou skill ?
+
+La documentation de VS Code répartit les consignes ainsi : conventions du projet dans les instructions, étapes propres à une tâche dans les skills, consignes propres à un rôle dans les agents personnalisés [12]. Un agent peut utiliser des skills : les deux se combinent [12].
+
+**Test proposé par ce dépôt** (déduit des sources, non repris d'un éditeur) : retirer du fichier la phrase de persona (« Tu es un expert… »), puis se demander si l'agent restreint les outils ou impose un modèle. Sinon, le skill est le choix par défaut.
+
+| Argument en faveur de l'agent | Recevable sous Copilot ? | Pourquoi |
+|---|---|---|
+| Restreindre les outils | Oui | Le harnais applique la restriction, dans les limites de sa compatibilité ; les consignes d'un skill dépendent du modèle [12]. |
+| Imposer un modèle | Oui | Champ `model` de l'agent [13] ; aucun champ équivalent parmi ceux que VS Code documente pour `SKILL.md` [14]. |
+| Isoler le contexte | Rarement suffisant | Un skill avec `context: fork` s'exécute aussi dans un subagent, sous réserve d'un réglage à activer [14]. |
+| Enchaîner des étapes (`handoffs`) | Non, à lui seul | La transition garde la même conversation et son historique [11] ; elle ajoute une validation humaine, et sa valeur tient au changement d'outils ou de modèle. |
+| Tenir un rôle toute la session | Non, à lui seul | Dans une conversation courte, les instructions d'un skill chargé, ajoutées au contexte de l'agent principal [14], suffisent. |
+
+Deux réserves :
+
+- **La persistance joue dans les deux sens** : une consigne de planification (« ne modifier aucun fichier ») reste présente au moment d'implémenter. Changer de conversation à chaque étape règle le problème (voir [chapitre 02](02-ingenierie-du-contexte.md)).
+- **La prise en charge varie selon l'IDE** : d'après GitHub, Eclipse et Xcode acceptent les agents personnalisés (en préversion), mais pas les skills [15] **(Daté)**.
+
+Le test ne se transpose pas tel quel à Claude Code, où un skill peut déclarer `model` et `disallowed-tools`. Sans `context: fork`, ces champs ne valent toutefois que pour le tour en cours, et `model` ne s'applique que si l'utilisateur lance lui-même le skill [16] **(Daté)**.
+
 ### Paralléliser l'écriture
 
 Pour des modifications en parallèle, l'isolation du contexte ne suffit pas : il faut isoler le système de fichiers. Claude Code propose des sessions dans des worktrees Git (`claude --worktree <nom>`) et un champ `isolation: worktree` pour les subagents [1], [7]. Les conditions de rentabilité sont détaillées au [chapitre 08](08-workflows-developpement.md) : tâches indépendantes, vérification propre à chacune, capacité de revue suffisante.
@@ -67,6 +91,7 @@ Pour des modifications en parallèle, l'isolation du contexte ne suffit pas : il
 ## Pièges et anti-patterns
 
 - **L'agent sans rôle** : un subagent « assistant général » dupliqué n'apporte qu'un coût.
+- **La procédure déguisée en agent** : une persona suivie d'une liste d'étapes, sans restriction d'outils ni modèle imposé. L'utilisateur doit penser à sélectionner l'agent, alors qu'un skill peut être chargé automatiquement selon la demande [15]. VS Code conseille de donner à l'agent des décisions concrètes et un résultat utile, « rather than only naming a persona » [11].
 - **La délégation de l'essentiel** : confier à un subagent la décision qui demande tout le contexte de la session.
 - **L'éventail systématique** : lancer plusieurs agents en parallèle par habitude, au prix d'un multiplicateur de tokens [3], incompatible avec un quota limité ([chapitre 11](11-couts-quotas-modeles.md)).
 - **Le relecteur qui hérite de tout** : un subagent de revue lancé avec l'historique complet (fork) perd son indépendance.
@@ -83,7 +108,7 @@ Pour des modifications en parallèle, l'isolation du contexte ne suffit pas : il
 
 ## Sources
 
-Consultées le 2026-11-26 ou le 2026-11-27.
+Consultées le 2026-11-26 ou le 2026-11-27, sauf mention contraire.
 
 1. **[O]** Anthropic, *Subagents*. <https://code.claude.com/docs/en/sub-agents>
 2. **[O]** Anthropic, *How Claude Code works*. <https://code.claude.com/docs/en/how-claude-code-works>
@@ -95,3 +120,9 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 8. **[O]** Anthropic, *Effective context engineering for AI agents*, 29/09/2025. <https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>
 9. **[O]** OpenAI, *Codex — Best practices*. <https://learn.chatgpt.com/guides/best-practices.md>
 10. **[P]** Thoughtworks, *Technology Radar*, vol. 35, novembre 2026 (anneaux relevés, fiches non lues). <https://www.thoughtworks.com/radar>
+11. **[O]** Microsoft, *Custom agents in VS Code*, version du 15/12/2026, consulté le 2026-12-28. <https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/custom-agents.md>
+12. **[O]** Microsoft, *Understand agent customization*, version du 15/12/2026, consulté le 2026-12-28. <https://github.com/microsoft/vscode-docs/blob/main/docs/agents/concepts/customization.md>
+13. **[O]** Microsoft, *Custom agent file reference*, version du 15/12/2026, consulté le 2026-12-28. <https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/custom-agent-file-reference.md>
+14. **[O]** Microsoft, *Agent Skills reference*, version du 15/12/2026, consulté le 2026-12-28. <https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/agent-skills-reference.md>
+15. **[O]** GitHub, *Customization cheat sheet*, consulté le 2026-12-28. <https://github.com/github/docs/blob/main/content/copilot/reference/customization-cheat-sheet.md>
+16. **[O]** Anthropic, *Skills* (Claude Code), consulté le 2026-12-28. <https://code.claude.com/docs/en/skills>
