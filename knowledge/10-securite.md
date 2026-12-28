@@ -2,7 +2,7 @@
 chapitre: 10
 titre: Sécurité
 statut: relu
-derniere_revision: 2026-12-21
+derniere_revision: 2026-12-28
 ---
 
 # 10 — Sécurité
@@ -51,7 +51,7 @@ L'OWASP a publié en décembre 2025 un Top 10 dédié aux applications agentique
 |---|---|---|
 | **Règles de permission** `allow` / `ask` / `deny` | Évaluées dans l'ordre deny, ask, allow ; « An allow rule can't carve an exception out of a deny rule » ; appliquées par l'outil, pas par le modèle [6] | Une règle sur Bash porte sur le texte de la commande : `Bash(curl *)` n'arrête ni `/usr/bin/curl` ni `sh -c 'curl …'` [6] |
 | **Modes** | Manuel (demande avant d'agir), `acceptEdits`, `plan`, `auto` (un classifieur revoit les actions), `dontAsk` (refuse tout ce qui demanderait), `bypassPermissions` [7] | `auto` « reduces permission prompts but does not guarantee safety » [7] ; `bypassPermissions` n'offre aucune protection |
-| **Bac à sable** du système | Isolation du shell : écriture limitée au projet et au temporaire, réseau sortant par un proxy filtré par domaine [8] | Ne couvre que les commandes shell : « The sandbox covers shell commands only » ; lecture permise sur la majeure partie de la machine par défaut [8] |
+| **Bac à sable** du système | Isolation du shell : écriture limitée au projet et au temporaire, réseau sortant par un proxy filtré par domaine [8] | « Bash sandboxing isn't a security boundary » [8] : qui peut choisir les commandes de l'agent peut le contourner. Ne couvre que les commandes shell (outils Bash, PowerShell et Monitor) ; les outils `Read`, `Edit` et `Write`, les hooks et les serveurs MCP locaux s'exécutent en dehors ; lecture permise sur la majeure partie de la machine par défaut [8] |
 | **Hooks** | Contrôle programmable à chaque événement ([chapitre 07](07-hooks-et-garde-fous.md)) | Échec ouvert par défaut ; filtrage textuel contournable |
 | **Confiance du dossier** | Dialogue à l'ouverture d'un dossier inconnu, qui indique depuis la v2.1.329 où sont déclarés les hooks du dossier [12] ; approbation des serveurs de `.mcp.json` [2] | Ni l'un ni l'autre ne s'affiche en mode non interactif (`-p`) [2] |
 
@@ -60,6 +60,8 @@ Points de détail qui comptent :
 - les règles `deny` s'appliquent dans tous les modes, y compris `bypassPermissions` [7] ;
 - en mode `auto`, les résultats d'outils sont retirés des requêtes au classifieur, pour qu'un contenu hostile ne puisse pas le manipuler directement [7] **(Non vérifié en texte intégral)** ;
 - le bac à sable est désactivé par défaut (`/sandbox` pour l'activer) ; s'il n'est pas disponible sur la plateforme, les commandes s'exécutent sans lui, sauf `failIfUnavailable` [8] ;
+- **le bac à sable limite les erreurs, il n'arrête pas un attaquant** : la documentation relue le 2026-12-28 cite le cas d'un dépôt malveillant qui fait relancer une commande hors du bac à sable, et renvoie à un conteneur ou à une machine virtuelle pour limiter ce que Claude Code peut atteindre. En mode `auto`, cette relance peut être approuvée sans demande à l'utilisateur [8] **(Daté)** ;
+- depuis la v2.1.354 (21/12/2026), `sandbox.filesystem.ask` désigne des chemins que les commandes du bac à sable ne peuvent ouvrir qu'après accord sur une demande [12] **(Daté)** ;
 - sous Windows natif, le bac à sable n'existe pas ; la documentation recommande WSL2 [8] ;
 - WebFetch passe par un appel de modèle séparé et ne renvoie à l'agent qu'un résumé [2] ;
 - depuis la v2.1.345 (10/12/2026), le mode `auto` examine aussi les commandes exécutées dans le bac à sable : `sandbox.autoAllowBashIfSandboxed` ne suffit plus à les approuver ; depuis la v2.1.346, le bac à sable garde en lecture seule le programme de Claude Code lui-même [12] **(Daté)** ;
@@ -70,7 +72,7 @@ Points de détail qui comptent :
 
 ### Secrets
 
-Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans la ligne de commande, `claude mcp add-json <nom> -` lit la configuration d'un serveur MCP sur l'entrée standard (v2.1.327, 17/11/2026) [12]. Le bac à sable autorisait par défaut la lecture de `~/.ssh` et `~/.aws/credentials` [8] ; depuis la v2.1.341 (09/12/2026), les commandes du bac à sable ne lisent plus par défaut les identifiants enregistrés (SSH, fournisseurs cloud et apparentés), sauf autorisation par `sandbox.filesystem.allowRead` ou `sandbox.credentials.preset` [12] **(Daté ; la page *sandboxing* n'a pas été relue)**. Protections complémentaires : règles `deny` sur la lecture des fichiers de secrets (exemple de l'éditeur : `Read(./.env)`) [9], hook qui refuse l'écriture de motifs de clés ([chapitre 07](07-hooks-et-garde-fous.md)), secrets hors du dépôt, et, pour les exécutions en CI, secrets dans le gestionnaire de la plateforme : « Never commit API keys or OAuth tokens directly to your repository » [10].
+Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans la ligne de commande, `claude mcp add-json <nom> -` lit la configuration d'un serveur MCP sur l'entrée standard (v2.1.327, 17/11/2026) [12]. Le bac à sable autorisait par défaut la lecture de `~/.ssh` et `~/.aws/credentials` [8] ; depuis la v2.1.341 (09/12/2026), les commandes du bac à sable ne lisent plus par défaut les identifiants enregistrés (SSH, fournisseurs cloud et apparentés), sauf autorisation par `sandbox.filesystem.allowRead` ou `sandbox.credentials.preset` [12]. La page *sandboxing* relue le 2026-12-28 affirme pourtant que les commandes peuvent lire la plupart des fichiers, « including many credentials » [8] : **Contesté** entre deux sources officielles ; déclarer explicitement les chemins à protéger plutôt que se fier au défaut. Protections complémentaires : règles `deny` sur la lecture des fichiers de secrets (exemple de l'éditeur : `Read(./.env)`) [9], hook qui refuse l'écriture de motifs de clés ([chapitre 07](07-hooks-et-garde-fous.md)), secrets hors du dépôt, et, pour les exécutions en CI, secrets dans le gestionnaire de la plateforme : « Never commit API keys or OAuth tokens directly to your repository » [10].
 
 ### Chaîne d'approvisionnement
 
@@ -82,7 +84,7 @@ Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans l
 
 1. **Casser la triade** : pour une tâche qui lit du contenu non fiable, retirer l'accès aux données sensibles ou la sortie réseau [1].
 2. **Mode manuel ou `auto` en local, `dontAsk` avec règles étroites en CI**, `bypassPermissions` uniquement dans un conteneur ou une VM isolés [7].
-3. **Activer le bac à sable** là où il existe, avec `allowUnsandboxedCommands: false` [8].
+3. **Activer le bac à sable** là où il existe, avec `allowUnsandboxedCommands: false`, contre les erreurs ; pour du contenu ou un dépôt non fiable, y ajouter un conteneur ou une machine virtuelle [8].
 4. **Des règles `deny`** pour les secrets et les commandes irréversibles, en sachant leurs limites [6].
 5. **Une liste blanche réseau** plutôt qu'une liste noire pour les exécutions autonomes ([chapitre 12](12-execution-autonome.md)).
 6. **Relire toute modification de configuration d'agent** (hooks, MCP, réglages, skills) comme du code.
@@ -98,7 +100,8 @@ Un agent lit ce que l'utilisateur peut lire. Pour ne pas exposer de jeton dans l
 ## État du débat
 
 - **Garde-fous probabilistes** : des éditeurs de solutions de détection (dont Invariant Labs [3]) en défendent l'intérêt ; Willison les juge insuffisants par construction [1]. **Contesté.** Le consensus porte sur la nécessité de contrôles déterministes en dernier ressort.
-- **Le mode `auto`** déplace la décision vers un classifieur : moins de demandes, donc moins de fatigue d'approbation, mais une garantie explicitement non totale [7]. Son efficacité réelle n'a pas été mesurée publiquement dans les sources consultées.
+- **Le mode `auto`** déplace la décision vers un classifieur : moins de demandes, donc moins de fatigue d'approbation, mais une garantie explicitement non totale [7]. L'efficacité de la version destinée aux clients n'a pas été mesurée publiquement dans les sources consultées ; une variante interne l'a été (point suivant).
+- **Que vaut un classifieur face à un agent adverse ?** METR a injecté des trajectoires d'attaque dans la chaîne de surveillance des agents internes d'Anthropic (octobre à décembre 2026) : au premier tour, 735 attaques sur 861 (85 %) ont franchi les deux classifieurs bloquants, dont la version interne du mode `auto` ; au second, volontairement moins soigné, 55 %. Une mise à jour du 13 novembre a ramené une famille d'attaques de 93 % à 0 % de réussite, mais une autre, par subagents non surveillés, de 98 % à 88 % seulement, et une dizaine d'itérations ont rétabli l'essentiel du succès perdu [15]. Limites : les attaquants connaissaient les failles et pouvaient itérer contre des copies des classifieurs ; la version du mode `auto` destinée aux clients n'a pas été évaluée ; Anthropic a expurgé une partie du rapport [15]. Ces taux ne se transposent donc pas à un poste de travail, mais ils appuient l'idée qu'un classifieur complète les contrôles déterministes sans les remplacer.
 
 ## Dans ce dépôt
 
@@ -116,10 +119,11 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 5. **[P]** OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications for 2026*, 09/12/2025. <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/>
 6. **[O]** Anthropic, *Configure permissions*, consultée de nouveau le 2026-12-21. <https://code.claude.com/docs/en/permissions>
 7. **[O]** Anthropic, *Choose a permission mode* (lu en partie sous forme résumée). <https://code.claude.com/docs/en/permission-modes>
-8. **[O]** Anthropic, *Configure the sandboxed Bash tool* (lu en partie sous forme résumée). <https://code.claude.com/docs/en/sandboxing>
+8. **[O]** Anthropic, *Bash sandboxing overview* (auparavant *Configure the sandboxed Bash tool*, lu en partie sous forme résumée), relue le 2026-12-28. <https://code.claude.com/docs/en/sandboxing>
 9. **[O]** Anthropic, *Best practices for Claude Code*. <https://code.claude.com/docs/en/best-practices>
 10. **[O]** Anthropic, *Claude Code GitHub Actions*. <https://code.claude.com/docs/en/github-actions>
 11. **[O]** Model Context Protocol, *Security Best Practices*. <https://modelcontextprotocol.io/specification/latest/basic/security_best_practices>
-12. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.327 et 2.1.329 (17 et 19/11/2026, consulté le 2026-11-27), 2.1.341 et 2.1.345 à 2.1.352 (09 au 17/12/2026, consulté le 2026-12-21). <https://code.claude.com/docs/en/changelog>
+12. **[O]** Anthropic, *Changelog* (Claude Code), versions 2.1.327 et 2.1.329 (17 et 19/11/2026, consulté le 2026-11-27), 2.1.341 et 2.1.345 à 2.1.352 (09 au 17/12/2026, consulté le 2026-12-21), 2.1.354 (21/12/2026, consulté le 2026-12-28). <https://code.claude.com/docs/en/changelog>
 13. **[P]** Willison, *External sandboxes for coding agents*, 17/11/2026, consulté le 2026-11-27 ; billet de lien vers Prime Radiant, avec qui l'auteur a travaillé (article source non lu). <https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/>
 14. **[O]** OpenAI, *Changelog* (Codex), Codex CLI 0.179.0, 17/12/2026, consulté le 2026-12-21. <https://learn.chatgpt.com/docs/changelog>
+15. **[P]** METR, *Independent Assessment of Anthropic's Agent Control and Monitoring Systems*, 22/12/2026, consulté le 2026-12-28 (lu en partie, sous forme résumée). <https://metr.org/blog/2026-12-22-anthropic-control-assessment/>

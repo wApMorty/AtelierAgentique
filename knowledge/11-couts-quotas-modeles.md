@@ -2,7 +2,7 @@
 chapitre: 11
 titre: Coûts, quotas et modèles
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-28
 ---
 
 # 11 — Coûts, quotas et modèles
@@ -55,6 +55,8 @@ Anthropic indique un effort par défaut `medium` pour les modèles de la génér
 | Implémentation courante | Principal | Défaut |
 | Conception, débogage difficile, revue de sécurité | Principal | Élevé |
 
+**Un alias suit la dernière version.** Depuis la v2.1.354 (21/12/2026), `opus` et `sonnet` désignent Opus 5.6 et Sonnet 5.6 sur l'API d'Anthropic, et Opus 5.6 est le modèle par défaut des offres Pro, Max, Ultra et Team ; l'offre Enterprise reste sur Opus 5.5 tant que l'organisation n'autorise pas le nouveau [10], [11]. L'effort et la fenêtre d'auto-compaction enregistrés pour la génération 5.5 ne sont pas repris : l'effort repart à `medium` [11]. Une exécution automatisée qui doit rester reproductible épingle donc un identifiant complet (`claude-opus-5-5`) ou la variable `ANTHROPIC_DEFAULT_OPUS_MODEL` [10], et fixe son effort explicitement. **Daté.**
+
 ### Le coût de la délégation
 
 Un subagent a sa propre fenêtre et, par défaut, une durée de cache de cinq minutes [6]. Dans le système de recherche d'Anthropic, un agent consomme environ 4 fois plus de tokens qu'une conversation, un système multi-agents environ 15 fois plus [7]. L'expérience de Jain montre un harnais qui multiplie les tokens par environ 10,5 sans gain avec un modèle performant [8]. La délégation se justifie quand elle **économise** du contexte principal (lecture volumineuse résumée) ou apporte une **indépendance** de jugement ; pas par défaut.
@@ -76,6 +78,7 @@ Fichiers d'instructions, descriptions de skills et de subagents, noms d'outils M
 
 - **La session fleuve** : chaque tour coûte l'historique entier.
 - **Changer de modèle en cours de route** sans nécessité : cache perdu [6].
+- **L'alias dans une automatisation** : le modèle, donc le comportement et la consommation, change sans modification du dépôt [10].
 - **L'effort maximal par défaut** sur des tâches simples.
 - **Le multi-agents pour « aller plus vite »** sur un quota limité.
 - **Les extensions dormantes** qui pèsent sur chaque requête.
@@ -83,6 +86,7 @@ Fichiers d'instructions, descriptions de skills et de subagents, noms d'outils M
 ## État du débat
 
 - **Harnais lourd et modèle léger, ou l'inverse ?** Jain observe qu'un modèle moins capable bien harnaché peut revenir moins cher qu'un modèle performant sans harnais pour un même taux de réussite [8]. Expérience unique, non généralisable selon l'auteur. **Émergent.**
+- **Le désordre du code se paie-t-il en tokens ?** Fowler relaie une expérience de Guesmi : cinq tâches sur deux versions d'une même application, 31 % de tokens et 54 % d'appels d'outils en plus sur la version désordonnée [12]. Une seule application, étude d'origine non lue : **Non vérifié**.
 - **Opacité des quotas** : l'absence de chiffres publiés [4] oblige à mesurer empiriquement ; aucun praticien consulté ne propose de méthode établie.
 
 ## Dans ce dépôt
@@ -103,3 +107,6 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 7. **[O]** Anthropic (Hadfield et al.), *How we built our multi-agent research system*, 13/06/2025. <https://www.anthropic.com/engineering/multi-agent-research-system>
 8. **[P]** Jain, *Are Harnesses Worth the Cost?*, 13/10/2026. <https://martinfowler.com/articles/are-harnesses-worth-the-cost.html>
 9. **[P]** Gloaguen et al., *Evaluating AGENTS.md*, arXiv 2602.11988, v3 du 29/09/2026 (résumé lu). <https://arxiv.org/abs/2602.11988>
+10. **[O]** Anthropic, *Model configuration* (Claude Code), consulté le 2026-12-28 (lu en partie sous forme résumée). <https://code.claude.com/docs/en/model-config>
+11. **[O]** Anthropic, *Changelog* (Claude Code), version 2.1.354, 21/12/2026, consulté le 2026-12-28. <https://code.claude.com/docs/en/changelog>
+12. **[P]** Fowler, *Fragments: December 21*, 21/12/2026, consulté le 2026-12-28 (relais de l'expérience de Guesmi). <https://martinfowler.com/fragments/2026-12-21.html>
