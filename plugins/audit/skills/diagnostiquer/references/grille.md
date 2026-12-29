@@ -25,9 +25,9 @@ Chaque agent, skill et fichier d'instructions est lu en entier, puis jugé sur c
 |---|---|---|---|
 | C1 | Objectif : que promet le composant, et à qui ? | Lire la description et le titre ; reformuler la promesse en une phrase | 05, 06 |
 | C2 | Atteignable : ses outils, les fichiers et les skills qu'il cite permettent-ils de tenir cette promesse ? | Confronter chaque étape à `tools` et chercher chaque chemin ou nom cité | 03, 06 |
-| C3 | Mécanisme : chaque partie est-elle portée par le bon mécanisme ? Un contrôle déterministe relève d'un script, une règle d'action sans exception d'un hook ou de `tools`, une procédure d'un skill, un rôle assorti de restrictions d'un agent, et une convention permanente des instructions | Pour chaque bloc du fichier, nommer le mécanisme qui lui convient ; un agent qui ne fait que charger des skills, ou dont `tools` ne restreint rien (S6), relève d'un skill | 03, 05, 06, 07 |
+| C3 | Mécanisme : chaque partie est-elle portée par le bon mécanisme ? Un contrôle déterministe relève d'un script, une règle d'action sans exception d'un hook ou de `tools`, une procédure d'un skill, un rôle assorti de restrictions ou une sous-tâche à isoler, d'un agent, et une convention permanente des instructions | Pour chaque bloc du fichier, nommer le mécanisme qui lui convient. Un agent personnalisé Copilot que l'utilisateur sélectionne relève d'un skill s'il échoue à S6, par exemple s'il ne fait que charger des skills sans restreindre ses outils. Un subagent se justifie par sa fenêtre séparée : des outils peu restreints ne suffisent pas à le convertir | 03, 05, 06, 07 |
 | C4 | Cohérence : le composant est-il exempt de contradiction interne, de syntaxe inventée (options ou arguments que rien ne lit), de doublon avec un autre composant et de nom inexact ? | Comparer ses consignes entre elles et avec celles des composants qu'il cite | 03 |
-| C5 | Fiabilité : ses jugements reposent-ils sur une source consultée plutôt que sur la mémoire du modèle (versions, fin de vie, API) ? | Repérer les décisions qui exigent une donnée datée et chercher d'où elle vient | 01, 09 |
+| C5 | Fiabilité : ses jugements reposent-ils sur une source consultée plutôt que sur la mémoire du modèle (versions, fin de vie, API) ? | Repérer les décisions qui exigent une donnée datée et chercher d'où elle vient | 01 |
 
 Verdict par composant : **garder**, **restructurer** (vers un skill, un script, un hook, les instructions ou un agent), **fusionner** (avec quel composant) ou **supprimer**.
 
@@ -60,7 +60,7 @@ Verdict par composant : **garder**, **restructurer** (vers un skill, un script, 
 | S3 | Un skill à effet de bord (commit, push, déploiement, message) exige une demande explicite | Chercher `disable-model-invocation` | 05 |
 | S4 | Un skill ou plugin tiers a une origine connue, et ses scripts ont été lus | Origine, scripts, accès réseau | 10 |
 | S5 | Un subagent a un rôle, des outils minimaux et un format de retour ; un relecteur n'écrit pas | Lire `tools` et le prompt | 06 |
-| S6 | Un agent personnalisé Copilot restreint les outils ou impose un modèle ; sinon, sa procédure relève d'un skill | Chercher `tools` et `model` dans `.github/agents/`. `tools` ne restreint rien s'il vaut `*`, s'il reprend l'ensemble par défaut ou s'il donne `execute` à un agent privé d'`edit`. Sans objet s'il ne sert que de subagent (`user-invocable: false`) ou si l'équipe emploie un IDE sans skills (Eclipse, Xcode au 2026-12-28) | 06 |
+| S6 | Un agent personnalisé Copilot restreint les outils ou impose un modèle ; sinon, sa procédure relève d'un skill | Chercher `tools` et `model` dans `.github/agents/`. `tools` ne restreint rien s'il est absent, s'il vaut `*` ou s'il énumère tous les outils. Une liste avec `execute` mais sans `edit` restreint les outils sans garantir la lecture seule : si l'agent promet de ne rien modifier, le relever en C2. Sans objet s'il ne sert que de subagent (`user-invocable: false`) ou si l'équipe emploie un IDE sans skills (Eclipse, Xcode au 2026-12-28) | 06 |
 
 ## Hooks
 
