@@ -2,7 +2,7 @@
 chapitre: 06
 titre: Subagents et orchestration
 statut: relu
-derniere_revision: 2026-12-28
+derniere_revision: 2026-12-30
 ---
 
 # 06 — Subagents et orchestration
@@ -68,12 +68,15 @@ La documentation de VS Code répartit les consignes ainsi : conventions du proje
 | Enchaîner des étapes (`handoffs`) | Non, à lui seul | La transition garde la même conversation et son historique [11] ; elle ajoute une validation humaine, et sa valeur tient au changement d'outils ou de modèle. |
 | Tenir un rôle toute la session | Non, à lui seul | Dans une conversation courte, les instructions d'un skill chargé, ajoutées au contexte de l'agent principal [14], suffisent. |
 
-Deux réserves :
+Trois réserves :
 
 - **La persistance joue dans les deux sens** : une consigne de planification (« ne modifier aucun fichier ») reste présente au moment d'implémenter. Changer de conversation à chaque étape règle le problème (voir [chapitre 02](02-ingenierie-du-contexte.md)).
 - **La prise en charge varie selon l'IDE** : d'après GitHub, Eclipse et Xcode acceptent les agents personnalisés (en préversion), mais pas les skills [15] **(Daté)**.
+- **Une liste `tools` ne garantit pas la lecture seule** : omise ou égale à `*`, elle donne tous les outils ; avec `execute`, elle donne un shell [17]. Un agent privé d'`edit` mais doté d'`execute` a donc un outillage restreint, mais peut encore écrire par une commande (déduction de ce dépôt). S'il promet de ne rien modifier, retirer `execute` ou contrôler ses commandes par un hook ([chapitre 07](07-hooks-et-garde-fous.md)).
 
-Le test ne se transpose pas tel quel à Claude Code, où un skill peut déclarer `model` et `disallowed-tools`. Sans `context: fork`, ces champs ne valent toutefois que pour le tour en cours, et `model` ne s'applique que si l'utilisateur lance lui-même le skill [16] **(Daté)**.
+Le test vise l'agent que l'utilisateur sélectionne, non le subagent. Pour ce dernier, la documentation de Claude Code retient trois motifs : une sortie volumineuse à tenir hors du contexte principal, des restrictions d'outils à imposer, un travail autonome qui peut revenir sous forme de résumé ; elle réserve les skills aux procédures réutilisables qui s'exécutent dans la conversation principale [18]. L'isolation du contexte y suffit donc à justifier un subagent, même si ses outils sont peu restreints.
+
+Même pour un agent que l'utilisateur sélectionne, le test ne se transpose pas tel quel à Claude Code, où un skill peut déclarer `model` et `disallowed-tools`. Sans `context: fork`, ces champs ne valent toutefois que pour le tour en cours, et `model` ne s'applique que si l'utilisateur lance lui-même le skill [16] **(Daté)**.
 
 ### Paralléliser l'écriture
 
@@ -103,7 +106,7 @@ Pour des modifications en parallèle, l'isolation du contexte ne suffit pas : il
 
 ## Dans ce dépôt
 
-- **Composants** : le plugin [`workflow`](../plugins/workflow/) définit deux subagents seulement, `relecteur` (revue indépendante, lecture seule) et `chercheur` (recherche documentaire, lecture seule) ; tout autre agent devra justifier un rôle non couvert.
+- **Composants** : le plugin [`workflow`](../plugins/workflow/) définit deux subagents seulement, `relecteur` (revue indépendante ; lecture seule par consigne, car il dispose de `Bash`) et `chercheur` (recherche documentaire, lecture seule) ; tout autre agent devra justifier un rôle non couvert.
 - **Labs** : à venir.
 
 ## Sources
@@ -126,3 +129,5 @@ Consultées le 2026-11-26 ou le 2026-11-27, sauf mention contraire.
 14. **[O]** Microsoft, *Agent Skills reference*, version du 15/12/2026, consulté le 2026-12-28. <https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/agent-skills-reference.md>
 15. **[O]** GitHub, *Customization cheat sheet*, consulté le 2026-12-28. <https://github.com/github/docs/blob/main/content/copilot/reference/customization-cheat-sheet.md>
 16. **[O]** Anthropic, *Skills* (Claude Code), consulté le 2026-12-28. <https://code.claude.com/docs/en/skills>
+17. **[O]** GitHub, *Custom agents configuration*, consulté le 2026-12-30. <https://github.com/github/docs/blob/main/content/copilot/reference/custom-agents-configuration.md>
+18. **[O]** Anthropic, *Subagents*, section « Choose between subagents and main conversation », consulté le 2026-12-30. <https://code.claude.com/docs/en/sub-agents>

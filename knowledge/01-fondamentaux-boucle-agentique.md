@@ -2,7 +2,7 @@
 chapitre: 01
 titre: Fondamentaux et boucle agentique
 statut: relu
-derniere_revision: 2026-11-27
+derniere_revision: 2026-12-30
 ---
 
 # 01 — Fondamentaux et boucle agentique
@@ -64,6 +64,7 @@ Cet article de décembre 2024 porte une note de l'éditeur signalant que l'outil
 | Dérive de périmètre | Fonctionnalités non demandées [4] | Spec bornée, revue contre la spec |
 | Triche | Tests désactivés ou affaiblis [4] ; code ajusté aux seules entrées de test [5] | Interdiction explicite, revue des tests, capteurs hors de portée de l'agent |
 | Erreur propagée | Une observation erronée est tenue pour vraie (empoisonnement du contexte) | Voir [chapitre 02](02-ingenierie-du-contexte.md) |
+| Connaissance périmée | Le modèle répond de mémoire sur un fait qui a pu changer (version, fin de vie, API) ; l'éditeur publie pour chaque modèle une date au-delà de laquelle ses connaissances sont moins fiables [11] | Source consultée au moment de répondre, citée et datée |
 | Action dangereuse | Commande destructrice, fuite de données | Permissions, bac à sable, hooks ([chapitre 10](10-securite.md)) |
 
 Le guide de prompting d'Anthropic consacre des consignes spécifiques à plusieurs de ces échecs, par exemple : « Do not hard-code values or create solutions that only work for specific test inputs » [5].
@@ -99,7 +100,7 @@ Anthropic observe que les harnais « encode assumptions about what Claude can't 
 
 ## Sources
 
-Consultées le 2026-11-26 ou le 2026-11-27.
+Consultées le 2026-11-26 ou le 2026-11-27, sauf mention contraire.
 
 1. **[O]** Anthropic (Schluntz, Zhang), *Building effective agents*, 19/12/2024 (note de l'éditeur : outillage daté). <https://www.anthropic.com/engineering/building-effective-agents>
 2. **[P]** Yao et al., *ReAct: Synergizing Reasoning and Acting in Language Models*, arXiv 2210.03629, 2022 (ICLR 2023). <https://arxiv.org/abs/2210.03629>
@@ -111,3 +112,4 @@ Consultées le 2026-11-26 ou le 2026-11-27.
 8. **[O]** Anthropic, *Best practices for Claude Code*. <https://code.claude.com/docs/en/best-practices>
 9. **[O]** Lopopolo (OpenAI), *Harness engineering: leveraging Codex in an agent-first world*, 11/02/2026. <https://openai.com/index/harness-engineering/>
 10. **[P]** SWE-bench, *SWE-bench Verified*. <https://www.swebench.com/verified.html>
+11. **[O]** Anthropic, *Models overview* (ligne « Reliable knowledge cutoff »), consulté le 2026-12-30. <https://platform.claude.com/docs/en/about-claude/models/overview>
