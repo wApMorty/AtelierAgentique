@@ -17,6 +17,20 @@ Sources, consultées le 2026-12-19 : [Claude Code, réglages](https://code.claud
 
 Communs : scripts du projet (`package.json`, `Makefile`, `pyproject.toml`…), CI, hooks git, `.gitignore`, `specs/`.
 
+## Revue par composant
+
+Chaque agent, skill et fichier d'instructions est lu en entier, puis jugé sur ce qu'il cherche à faire. Les points des sections suivantes complètent cette revue sans la remplacer.
+
+| # | Question | Comment le constater | Chapitre |
+|---|---|---|---|
+| C1 | Objectif : que promet le composant, et à qui ? | Lire la description et le titre ; reformuler la promesse en une phrase | 05, 06 |
+| C2 | Atteignable : ses outils, les fichiers et les skills qu'il cite permettent-ils de tenir cette promesse ? | Confronter chaque étape à `tools` et chercher chaque chemin ou nom cité | 03, 06 |
+| C3 | Mécanisme : chaque partie est-elle portée par le bon mécanisme ? Un contrôle déterministe relève d'un script, une règle d'action sans exception d'un hook ou de `tools`, une procédure d'un skill, un rôle assorti de restrictions d'un agent, et une convention permanente des instructions | Pour chaque bloc du fichier, nommer le mécanisme qui lui convient ; un agent qui ne fait que charger des skills, ou dont `tools` ne restreint rien (S6), relève d'un skill | 03, 05, 06, 07 |
+| C4 | Cohérence : le composant est-il exempt de contradiction interne, de syntaxe inventée (options ou arguments que rien ne lit), de doublon avec un autre composant et de nom inexact ? | Comparer ses consignes entre elles et avec celles des composants qu'il cite | 03 |
+| C5 | Fiabilité : ses jugements reposent-ils sur une source consultée plutôt que sur la mémoire du modèle (versions, fin de vie, API) ? | Repérer les décisions qui exigent une donnée datée et chercher d'où elle vient | 01, 09 |
+
+Verdict par composant : **garder**, **restructurer** (vers un skill, un script, un hook, les instructions ou un agent), **fusionner** (avec quel composant) ou **supprimer**.
+
 ## Vérification
 
 | # | Point | Comment le constater | Chapitre |
@@ -35,7 +49,7 @@ Communs : scripts du projet (`package.json`, `Makefile`, `pyproject.toml`…), C
 | I3 | Court : moins de 200 lignes par fichier, des consignes et non des descriptions | Pour chaque ligne : l'agent la trouverait-il dans le code, et irait-il chercher ? | 02, 03 |
 | I4 | Exact : commandes, chemins et noms cités existent | Les rechercher un par un | 03 |
 | I5 | Sans contradiction entre fichiers d'instructions, règles et skills | Comparer les consignes sur un même sujet | 03 |
-| I6 | Une règle sans exception est portée par un hook ou une règle `deny`, pas seulement par du texte | Relever les « jamais » et « toujours », chercher leur contrôle | 03, 07 |
+| I6 | Une règle sans exception qui porte sur une action (outil, fichier, commande, réseau, publication) est portée par un hook, une règle `deny` ou la liste `tools`, et non seulement par du texte, qu'elle figure dans les instructions, un agent ou un skill | Relever un par un les « jamais », « toujours » et « ne pas » de ces fichiers, puis chercher le contrôle de chaque règle d'action. Une règle de style ou de raisonnement est hors champ : un hook ne voit que les appels d'outils | 03, 07 |
 
 ## Skills et subagents
 
@@ -46,7 +60,7 @@ Communs : scripts du projet (`package.json`, `Makefile`, `pyproject.toml`…), C
 | S3 | Un skill à effet de bord (commit, push, déploiement, message) exige une demande explicite | Chercher `disable-model-invocation` | 05 |
 | S4 | Un skill ou plugin tiers a une origine connue, et ses scripts ont été lus | Origine, scripts, accès réseau | 10 |
 | S5 | Un subagent a un rôle, des outils minimaux et un format de retour ; un relecteur n'écrit pas | Lire `tools` et le prompt | 06 |
-| S6 | Un agent personnalisé Copilot restreint les outils ou impose un modèle ; sinon, sa procédure relève d'un skill | Chercher `tools` (autre que `*`) et `model` dans `.github/agents/` ; sans objet s'il ne sert que de subagent (`user-invocable: false`) ou si l'équipe emploie un IDE sans skills (Eclipse, Xcode au 2026-12-28) | 06 |
+| S6 | Un agent personnalisé Copilot restreint les outils ou impose un modèle ; sinon, sa procédure relève d'un skill | Chercher `tools` et `model` dans `.github/agents/`. `tools` ne restreint rien s'il vaut `*`, s'il reprend l'ensemble par défaut ou s'il donne `execute` à un agent privé d'`edit`. Sans objet s'il ne sert que de subagent (`user-invocable: false`) ou si l'équipe emploie un IDE sans skills (Eclipse, Xcode au 2026-12-28) | 06 |
 
 ## Hooks
 

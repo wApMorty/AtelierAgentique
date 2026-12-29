@@ -23,11 +23,11 @@ Le plugin ne dépend ni de `workflow` ni de `garde-fous`. Un audit étant ponctu
 
 | Étape | Commande | Sortie | Chapitre |
 |---|---|---|---|
-| 1. Diagnostiquer | `/audit:diagnostiquer` | `specs/audit-<date>/audit.md`, écarts prouvés et classés par gravité | [14](../../knowledge/14-equipe-et-adoption.md) |
+| 1. Diagnostiquer | `/audit:diagnostiquer` | `specs/audit-<date>/audit.md`, revue de chaque composant, écarts prouvés et classés par gravité | [14](../../knowledge/14-equipe-et-adoption.md) |
 | 2. Prioriser | `/audit:prioriser` | `specs/audit-<date>/plan.md`, tâches validées par l'utilisateur | [08](../../knowledge/08-workflows-developpement.md) |
 | 3. Corriger | `/audit:corriger [tâches]` | Un commit par tâche validée, contrôle avant et après | [09](../../knowledge/09-verification-et-evaluation.md) |
 
-La [grille](skills/diagnostiquer/references/grille.md) couvre la vérification, les instructions, les skills et subagents, les hooks, les permissions, les secrets, MCP et les exécutions autonomes ; chaque point cite le chapitre qui le justifie.
+La [grille](skills/diagnostiquer/references/grille.md) commence par une revue de chaque agent, skill et fichier d'instructions (objectif, moyens, mécanisme, cohérence, fiabilité), puis couvre la vérification, les instructions, les skills et subagents, les hooks, les permissions, les secrets, MCP et les exécutions autonomes ; chaque point cite le chapitre qui le justifie.
 
 Hors périmètre : la qualité du code applicatif, et l'hygiène de l'installation de Claude Code, couverte par la commande intégrée [`/doctor`](https://code.claude.com/docs/en/skills) (consulté le 2026-12-19).
 
